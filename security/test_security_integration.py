@@ -1,63 +1,65 @@
-import json
-import subprocess
-import sys
 import unittest
-from pathlib import Path
+from unittest.mock import patch
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CONTROLLER = PROJECT_ROOT / "security" / "quarantine_controller.py"
+from quarantine_controller import (
+    SAFE_NAMESPACE,
+    SAFE_SELECTOR,
+    SAFE_TEST_DEVICE_ID,
+    SAFE_WORKLOAD,
+    evaluate_event,
+)
 
-
-def run_controller(assessment):
-    event = {
-        "device_id": "quarantine-test-01",
-        "risk_level": assessment["risk_level"],
-        "action": assessment["action"],
+REGISTRY = {
+    SAFE_TEST_DEVICE_ID: {
+        "namespace": SAFE_NAMESPACE,
+        "workload": SAFE_WORKLOAD,
+        "selector": SAFE_SELECTOR,
     }
+}
 
-    return subprocess.run(
-        [sys.executable, str(CONTROLLER), "--dry-run"],
-        input=json.dumps(event),
-        capture_output=True,
-        text=True,
-        cwd=PROJECT_ROOT,
-        timeout=10,
-    )
+TARGET = {
+    "pod_name": "quarantine-test",
+    "phase": "Running",
+    "ready": True,
+    "labels": {"app": "quarantine-test"},
+}
 
 
 class SecurityIntegrationTests(unittest.TestCase):
-    def test_high_alert_plans_quarantine_without_changes(self):
-        assessment = {
-            "risk_score": 40,
+    @patch("quarantine_controller.get_target_pod", return_value=TARGET)
+    def test_high_alert_plans_quarantine_without_changes(self, mock_target):
+        event = {
+            "device_id": SAFE_TEST_DEVICE_ID,
             "risk_level": "HIGH",
-            "reasons": ["temperature_out_of_range"],
             "action": "ALERT",
         }
 
-        result = run_controller(assessment)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        decision = evaluate_event(event, REGISTRY)
 
-        decision = json.loads(result.stdout)
         self.assertEqual(decision["decision"], "WOULD_QUARANTINE")
+        self.assertEqual(
+            decision["planned_label_change"],
+            {"security-state": "quarantined"},
+        )
         self.assertTrue(decision["dry_run"])
         self.assertFalse(decision["kubernetes_changed"])
+        mock_target.assert_called_once_with(SAFE_NAMESPACE, SAFE_SELECTOR)
 
-    def test_low_accept_does_not_plan_quarantine(self):
-        assessment = {
-            "risk_score": 0,
+    @patch("quarantine_controller.get_target_pod", return_value=TARGET)
+    def test_low_accept_does_not_plan_quarantine(self, mock_target):
+        event = {
+            "device_id": SAFE_TEST_DEVICE_ID,
             "risk_level": "LOW",
-            "reasons": [],
             "action": "ACCEPT",
         }
 
-        result = run_controller(assessment)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        decision = evaluate_event(event, REGISTRY)
 
-        decision = json.loads(result.stdout)
         self.assertEqual(decision["decision"], "NO_QUARANTINE")
         self.assertIsNone(decision["planned_label_change"])
         self.assertTrue(decision["dry_run"])
         self.assertFalse(decision["kubernetes_changed"])
+        mock_target.assert_called_once_with(SAFE_NAMESPACE, SAFE_SELECTOR)
 
 
 if __name__ == "__main__":
