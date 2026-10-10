@@ -1,6 +1,6 @@
 # Live IoT Telemetry Test
 
-**Date:** 2026-10-10  
+**Date:** 2026-10-10
 **Status:** Passed
 
 ## Environment
@@ -36,3 +36,23 @@
 ## Conclusion
 
 The simulator-to-receiver telemetry path and the receiver-to-security-monitor assessment path were observed working for multiple consecutive readings.
+## Abnormal Telemetry Detection Test
+
+**Test date:** 10 October 2026
+**Status:** Passed
+
+**Test input**
+- Device ID: `iot-abnormal-validation`
+- Temperature: 99°C
+- Humidity: 54.2%
+- Battery: 88%
+
+**Observed result**
+- Telemetry receiver returned HTTP 200.
+- The receiver logged the incoming telemetry.
+- The security monitor returned a risk score of 40/100.
+- Risk level: HIGH.
+- Detection reason: `temperature_out_of_range`.
+- Security action: `ALERT`.
+
+**Conclusion:** The test verified that an abnormal temperature reading passed through the telemetry receiver and was evaluated and recorded by the security monitoring component. Automatic quarantine was not triggered or tested.
