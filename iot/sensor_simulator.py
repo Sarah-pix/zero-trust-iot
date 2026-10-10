@@ -5,7 +5,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 DEVICE_ID = "iot-sensor-001"
-RECEIVER_URL = "http://127.0.0.1:8080/telemetry"
+RECEIVER_URL = "http://telemetry-receiver.seg-app.svc.cluster.local:8080/telemetry"
 
 def generate_reading():
     return {

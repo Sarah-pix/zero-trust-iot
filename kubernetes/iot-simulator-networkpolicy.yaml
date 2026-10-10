@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: iot-simulator-egress-to-telemetry
+  namespace: seg-iot
+spec:
+  podSelector:
+    matchLabels:
+      app: iot-sensor-simulator
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: seg-app
+          podSelector:
+            matchLabels:
+              app: telemetry-receiver
+      ports:
+        - protocol: TCP
+          port: 8080

@@ -17,6 +17,12 @@ spec:
           podSelector:
             matchLabels:
               app: iot-device
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: seg-iot
+          podSelector:
+            matchLabels:
+              app: iot-sensor-simulator
       ports:
         - protocol: TCP
           port: 8080
