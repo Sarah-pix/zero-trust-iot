@@ -1,9 +1,34 @@
+
+import hmac
 import json
+import logging
+import math
+import os
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = "0.0.0.0"
 PORT = 8082
+MAX_BODY_BYTES = 16384
+EVENT_TIMEOUT_SECONDS = 2
+
+EVENT_RECEIVER_URL = os.environ.get(
+    "EVENT_RECEIVER_URL",
+    "http://127.0.0.1:8083/event",
+)
+EVENT_TOKEN = os.environ.get("EVENT_TOKEN", "")
+
+# Only this explicitly registered test device can enter the
+# quarantine dry-run workflow during this prototype.
+EVENT_FORWARD_DEVICE = "quarantine-test-01"
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+)
+
 
 def assess_telemetry(data):
     score = 0
@@ -13,21 +38,34 @@ def assess_telemetry(data):
     humidity = data.get("humidity_percent")
     battery = data.get("battery_percent")
 
-    if not isinstance(temperature, (int, float)):
+    # Reject booleans, NaN and infinity as invalid numeric readings.
+    if (
+        isinstance(temperature, bool)
+        or not isinstance(temperature, (int, float))
+        or not math.isfinite(temperature)
+    ):
         score += 40
         reasons.append("invalid_temperature")
     elif temperature < -20 or temperature > 80:
         score += 40
         reasons.append("temperature_out_of_range")
 
-    if not isinstance(humidity, (int, float)):
+    if (
+        isinstance(humidity, bool)
+        or not isinstance(humidity, (int, float))
+        or not math.isfinite(humidity)
+    ):
         score += 30
         reasons.append("invalid_humidity")
     elif humidity < 0 or humidity > 100:
         score += 30
         reasons.append("humidity_out_of_range")
 
-    if not isinstance(battery, (int, float)):
+    if (
+        isinstance(battery, bool)
+        or not isinstance(battery, (int, float))
+        or not math.isfinite(battery)
+    ):
         score += 20
         reasons.append("invalid_battery")
     elif battery < 0 or battery > 100:
@@ -37,7 +75,11 @@ def assess_telemetry(data):
         score += 10
         reasons.append("low_battery")
 
-    level = "HIGH" if score >= 40 else "MEDIUM" if score >= 20 else "LOW"
+    level = (
+        "HIGH" if score >= 40
+        else "MEDIUM" if score >= 20
+        else "LOW"
+    )
 
     return {
         "risk_score": min(score, 100),
@@ -46,9 +88,78 @@ def assess_telemetry(data):
         "action": "ALERT" if score >= 20 else "ACCEPT",
     }
 
+
+def forward_event(event):
+    """Forward only the designated test device's assessment."""
+    if event.get("device_id") != EVENT_FORWARD_DEVICE:
+        return {"forwarded": False, "reason": "device_not_selected"}
+
+    if not EVENT_TOKEN:
+        logging.warning("event_forwarding_skipped reason=token_not_configured")
+        return {"forwarded": False, "reason": "token_not_configured"}
+
+    payload = {
+        "device_id": event["device_id"],
+        "risk_level": event["risk_level"],
+        "action": event["action"],
+    }
+
+    request = urllib.request.Request(
+        EVENT_RECEIVER_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "X-Event-Token": EVENT_TOKEN,
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(
+            request, timeout=EVENT_TIMEOUT_SECONDS
+        ) as response:
+            body = response.read(MAX_BODY_BYTES + 1)
+            if len(body) > MAX_BODY_BYTES:
+                raise ValueError("event_receiver_response_too_large")
+
+            result = json.loads(body)
+            if response.status != 200:
+                logging.warning(
+                    "event_forwarding_rejected status=%s", response.status
+                )
+                return {"forwarded": False, "reason": "receiver_rejected"}
+
+            logging.info(
+                "event_forwarded device_id=%s decision=%s dry_run=%s",
+                event["device_id"],
+                result.get("decision", "unknown"),
+                result.get("dry_run", "unknown"),
+            )
+            return {
+                "forwarded": True,
+                "receiver_status": response.status,
+                "decision": result.get("decision"),
+                "dry_run": result.get("dry_run"),
+            }
+
+    except urllib.error.HTTPError as exc:
+        # Do not log the token or request headers.
+        logging.warning("event_forwarding_http_error status=%s", exc.code)
+        return {"forwarded": False, "reason": "receiver_http_error"}
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        OSError,
+        ValueError,
+        json.JSONDecodeError,
+    ):
+        logging.warning("event_forwarding_failed", exc_info=True)
+        return {"forwarded": False, "reason": "receiver_unavailable"}
+
+
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, body):
-        payload = json.dumps(body).encode()
+        payload = json.dumps(body, allow_nan=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
@@ -68,30 +179,47 @@ class Handler(BaseHTTPRequestHandler):
 
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > 16384:
+            if length <= 0 or length > MAX_BODY_BYTES:
                 self.send_json(400, {"error": "invalid_content_length"})
                 return
 
-            data = json.loads(self.rfile.read(length))
+            raw_body = self.rfile.read(length)
+            if len(raw_body) != length:
+                self.send_json(400, {"error": "incomplete_request_body"})
+                return
+
+            data = json.loads(raw_body)
             if not isinstance(data, dict):
                 self.send_json(400, {"error": "JSON_object_required"})
                 return
 
-            result = assess_telemetry(data)
+            device_id = data.get("device_id")
+            if not isinstance(device_id, str) or not device_id.strip():
+                self.send_json(400, {"error": "invalid_device_id"})
+                return
+
+            assessment = assess_telemetry(data)
             event = {
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "device_id": data.get("device_id", "unknown"),
-                **result,
+                "device_id": device_id,
+                **assessment,
             }
-            print(json.dumps(event), flush=True)
+
+            # Forwarding failure does not break telemetry assessment.
+            event["event_delivery"] = forward_event(event)
+
+            logging.info("security_assessment %s", json.dumps(event))
             self.send_json(200, event)
 
         except (ValueError, json.JSONDecodeError):
             self.send_json(400, {"error": "invalid_json"})
+        except (BrokenPipeError, ConnectionResetError):
+            logging.warning("client_disconnected_during_response")
 
     def log_message(self, fmt, *args):
-        print(f"{self.client_address[0]} - {fmt % args}", flush=True)
+        logging.info("%s - %s", self.client_address[0], fmt % args)
+
 
 if __name__ == "__main__":
-    print(f"Security monitor listening on {HOST}:{PORT}", flush=True)
-    HTTPServer((HOST, PORT), Handler).serve_forever()
+    logging.info("Security monitor listening on %s:%s", HOST, PORT)
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

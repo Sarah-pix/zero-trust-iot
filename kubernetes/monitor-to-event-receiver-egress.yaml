@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: monitor-to-event-receiver-egress
+  namespace: seg-security
+spec:
+  podSelector:
+    matchLabels:
+      app: zero-trust-security-monitor
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: seg-iot
+          podSelector:
+            matchLabels:
+              app: zero-trust-event-receiver
+      ports:
+        - protocol: TCP
+          port: 8083

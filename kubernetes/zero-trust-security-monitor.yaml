@@ -15,10 +15,19 @@ spec:
     spec:
       containers:
         - name: security-monitor
-          image: zero-trust-security-monitor:1.0
+          image: zero-trust-security-monitor:1.1
           imagePullPolicy: Never
           ports:
-            - containerPort: 8082
+            - name: http
+              containerPort: 8082
+          env:
+            - name: EVENT_RECEIVER_URL
+              value: "http://zero-trust-event-receiver.seg-iot.svc.cluster.local:8083/event"
+            - name: EVENT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: zero-trust-event-token
+                  key: EVENT_TOKEN
           readinessProbe:
             httpGet:
               path: /health
