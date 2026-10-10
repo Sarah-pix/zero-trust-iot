@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quarantine-controller
+  namespace: seg-iot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quarantine-controller
+  template:
+    metadata:
+      labels:
+        app: quarantine-controller
+    spec:
+      serviceAccountName: quarantine-controller
+      automountServiceAccountToken: true
+      containers:
+        - name: controller
+          image: docker.io/library/zero-trust-quarantine-controller:1.1
+          imagePullPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi

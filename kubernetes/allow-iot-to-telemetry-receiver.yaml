@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-iot-to-telemetry-receiver
+  namespace: seg-app
+spec:
+  podSelector:
+    matchLabels:
+      app: telemetry-receiver
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: seg-iot
+          podSelector:
+            matchLabels:
+              app: iot-device
+      ports:
+        - protocol: TCP
+          port: 8080

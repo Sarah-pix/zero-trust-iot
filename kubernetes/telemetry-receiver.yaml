@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-receiver
+  namespace: seg-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telemetry-receiver
+  template:
+    metadata:
+      labels:
+        app: telemetry-receiver
+    spec:
+      containers:
+        - name: telemetry-receiver
+          image: zero-trust-telemetry:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: telemetry-receiver
+  namespace: seg-app
+spec:
+  selector:
+    app: telemetry-receiver
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP

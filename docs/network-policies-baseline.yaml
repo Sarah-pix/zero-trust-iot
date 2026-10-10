@@ -1,0 +1,558 @@
+apiVersion: v1
+items:
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"ue-allow-dns","namespace":"seg-5g-ue"},"spec":{"egress":[{"ports":[{"port":53,"protocol":"UDP"},{"port":53,"protocol":"TCP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}}}]}],"podSelector":{},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-10-07T06:53:08Z"
+    generation: 1
+    name: ue-allow-dns
+    namespace: seg-5g-ue
+    resourceVersion: "2058"
+    uid: 2c5c1489-4a4a-4968-8648-1e260a2c3b0e
+  spec:
+    egress:
+    - ports:
+      - port: 53
+        protocol: UDP
+      - port: 53
+        protocol: TCP
+      to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: kube-system
+    podSelector: {}
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"ue-default-deny","namespace":"seg-5g-ue"},"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"]}}
+    creationTimestamp: "2026-10-07T06:50:29Z"
+    generation: 1
+    name: ue-default-deny
+    namespace: seg-5g-ue
+    resourceVersion: "1985"
+    uid: dce3a370-d2d5-4dfb-be73-1ae27b38fd7b
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"ue-egress-to-app","namespace":"seg-5g-ue"},"spec":{"egress":[{"ports":[{"port":80,"protocol":"TCP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"seg-app"}}}]}],"podSelector":{"matchExpressions":[{"key":"security-status","operator":"NotIn","values":["quarantine"]}]},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-10-07T06:54:16Z"
+    generation: 2
+    name: ue-egress-to-app
+    namespace: seg-5g-ue
+    resourceVersion: "3261"
+    uid: a8d10381-ebc0-43c5-b1ab-19ad26357c6a
+  spec:
+    egress:
+    - ports:
+      - port: 80
+        protocol: TCP
+      to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: seg-app
+    podSelector:
+      matchExpressions:
+      - key: security-status
+        operator: NotIn
+        values:
+        - quarantine
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"ue-quarantine","namespace":"seg-5g-ue"},"spec":{"egress":[],"ingress":[],"podSelector":{"matchLabels":{"security-status":"quarantine"}},"policyTypes":["Ingress","Egress"]}}
+    creationTimestamp: "2026-10-07T07:22:44Z"
+    generation: 1
+    name: ue-quarantine
+    namespace: seg-5g-ue
+    resourceVersion: "2948"
+    uid: 843a2eab-0231-4a86-830d-cfd242832606
+  spec:
+    podSelector:
+      matchLabels:
+        security-status: quarantine
+    policyTypes:
+    - Ingress
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"admin-allow-dns","namespace":"seg-admin"},"spec":{"egress":[{"ports":[{"port":53,"protocol":"UDP"},{"port":53,"protocol":"TCP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}}}]}],"podSelector":{},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-10-07T06:59:26Z"
+    generation: 1
+    name: admin-allow-dns
+    namespace: seg-admin
+    resourceVersion: "2247"
+    uid: 5930e645-48bd-4611-8d45-6930302c8e9f
+  spec:
+    egress:
+    - ports:
+      - port: 53
+        protocol: UDP
+      - port: 53
+        protocol: TCP
+      to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: kube-system
+    podSelector: {}
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"admin-default-deny","namespace":"seg-admin"},"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"]}}
+    creationTimestamp: "2026-10-07T06:57:36Z"
+    generation: 1
+    name: admin-default-deny
+    namespace: seg-admin
+    resourceVersion: "2194"
+    uid: f3bdabf7-b8cf-49ae-a71f-486ca2c5b498
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"admin-egress-to-server","namespace":"seg-admin"},"spec":{"egress":[{"ports":[{"port":80,"protocol":"TCP"}],"to":[{"podSelector":{"matchLabels":{"app":"admin-server"}}}]}],"podSelector":{"matchLabels":{"run":"admin-client"}},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-10-07T07:03:22Z"
+    generation: 1
+    name: admin-egress-to-server
+    namespace: seg-admin
+    resourceVersion: "2344"
+    uid: 301d69f9-fe76-4617-a0a7-b71a35128c9f
+  spec:
+    egress:
+    - ports:
+      - port: 80
+        protocol: TCP
+      to:
+      - podSelector:
+          matchLabels:
+            app: admin-server
+    podSelector:
+      matchLabels:
+        run: admin-client
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"allow-admin-client","namespace":"seg-admin"},"spec":{"ingress":[{"from":[{"podSelector":{"matchLabels":{"run":"admin-client"}}}],"ports":[{"port":80,"protocol":"TCP"}]}],"podSelector":{"matchLabels":{"app":"admin-server"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-07T07:00:11Z"
+    generation: 1
+    name: allow-admin-client
+    namespace: seg-admin
+    resourceVersion: "2267"
+    uid: de56c80c-ac85-4a31-8f95-fcb4ae98e696
+  spec:
+    ingress:
+    - from:
+      - podSelector:
+          matchLabels:
+            run: admin-client
+      ports:
+      - port: 80
+        protocol: TCP
+    podSelector:
+      matchLabels:
+        app: admin-server
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"allow-web-to-api","namespace":"seg-api"},"spec":{"ingress":[{"from":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"seg-web"}}}]}],"podSelector":{"matchLabels":{"app":"api-server"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:33:47Z"
+    generation: 1
+    name: allow-web-to-api
+    namespace: seg-api
+    resourceVersion: "1483"
+    uid: b8ab025e-4d14-488c-89e7-25960cb669e1
+  spec:
+    ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: seg-web
+    podSelector:
+      matchLabels:
+        app: api-server
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"api-default-deny","namespace":"seg-api"},"spec":{"podSelector":{},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:33:28Z"
+    generation: 1
+    name: api-default-deny
+    namespace: seg-api
+    resourceVersion: "1475"
+    uid: 4b070298-0d2c-4885-9b27-02548402fa8f
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"allow-api-to-app","namespace":"seg-app"},"spec":{"ingress":[{"from":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"seg-api"}}}]}],"podSelector":{"matchLabels":{"app":"app-server"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:35:09Z"
+    generation: 1
+    name: allow-api-to-app
+    namespace: seg-app
+    resourceVersion: "1517"
+    uid: 789e9ccb-66ae-4500-a71f-82b4f02d892e
+  spec:
+    ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: seg-api
+    podSelector:
+      matchLabels:
+        app: app-server
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"allow-iot-to-app","namespace":"seg-app"},"spec":{"ingress":[{"from":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"seg-iot"}}}]}],"podSelector":{"matchLabels":{"app":"app-server"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:38:37Z"
+    generation: 1
+    name: allow-iot-to-app
+    namespace: seg-app
+    resourceVersion: "1607"
+    uid: ab9e2dba-2533-4ffa-b8d7-fc16046f170b
+  spec:
+    ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: seg-iot
+    podSelector:
+      matchLabels:
+        app: app-server
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"allow-ue-to-app","namespace":"seg-app"},"spec":{"ingress":[{"from":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"seg-5g-ue"}}}]}],"podSelector":{"matchLabels":{"app":"app-server"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-07T06:54:37Z"
+    generation: 1
+    name: allow-ue-to-app
+    namespace: seg-app
+    resourceVersion: "2096"
+    uid: 4b250f04-b463-4291-a80f-d5c2c5902ac0
+  spec:
+    ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: seg-5g-ue
+    podSelector:
+      matchLabels:
+        app: app-server
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"app-default-deny","namespace":"seg-app"},"spec":{"podSelector":{},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:34:52Z"
+    generation: 1
+    name: app-default-deny
+    namespace: seg-app
+    resourceVersion: "1511"
+    uid: 7f4f7712-8a4a-4289-9e86-d8b99a92aa7c
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"allow-app-to-database","namespace":"seg-db"},"spec":{"ingress":[{"from":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"seg-app"}}}]}],"podSelector":{"matchLabels":{"app":"database"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:30:36Z"
+    generation: 2
+    name: allow-app-to-database
+    namespace: seg-db
+    resourceVersion: "22534"
+    uid: 4192bdec-193b-4691-854a-d00e4e80d8e3
+  spec:
+    ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: seg-app
+        podSelector:
+          matchLabels:
+            app: app-server
+    podSelector:
+      matchLabels:
+        app: database
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"db-default-deny","namespace":"seg-db"},"spec":{"podSelector":{},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:27:45Z"
+    generation: 1
+    name: db-default-deny
+    namespace: seg-db
+    resourceVersion: "1268"
+    uid: 224c4e5b-45a2-4e0b-a29a-7b1de101b4d3
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"iot-allow-dns","namespace":"seg-iot"},"spec":{"egress":[{"ports":[{"port":53,"protocol":"UDP"},{"port":53,"protocol":"TCP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}}}]}],"podSelector":{},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-10-06T18:38:17Z"
+    generation: 1
+    name: iot-allow-dns
+    namespace: seg-iot
+    resourceVersion: "1598"
+    uid: 43af7c5e-728d-418a-ab3b-48b964cd3b14
+  spec:
+    egress:
+    - ports:
+      - port: 53
+        protocol: UDP
+      - port: 53
+        protocol: TCP
+      to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: kube-system
+    podSelector: {}
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"iot-default-deny","namespace":"seg-iot"},"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"]}}
+    creationTimestamp: "2026-10-06T18:37:51Z"
+    generation: 1
+    name: iot-default-deny
+    namespace: seg-iot
+    resourceVersion: "1588"
+    uid: d2bf58fd-80db-4813-a218-da031f5acb88
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"iot-egress-to-app","namespace":"seg-iot"},"spec":{"egress":[{"ports":[{"port":80,"protocol":"TCP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"seg-app"}}}]}],"podSelector":{},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-10-06T18:40:53Z"
+    generation: 1
+    name: iot-egress-to-app
+    namespace: seg-iot
+    resourceVersion: "1663"
+    uid: db7bd9e0-b810-4a54-aa7f-d007f5f8a9eb
+  spec:
+    egress:
+    - ports:
+      - port: 80
+        protocol: TCP
+      to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: seg-app
+    podSelector: {}
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"allow-security-client","namespace":"seg-security"},"spec":{"ingress":[{"from":[{"podSelector":{"matchLabels":{"run":"security-client"}}}],"ports":[{"port":80,"protocol":"TCP"}]}],"podSelector":{"matchLabels":{"app":"security-monitor"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-07T07:09:57Z"
+    generation: 1
+    name: allow-security-client
+    namespace: seg-security
+    resourceVersion: "2539"
+    uid: 7eb2c570-32c8-4544-bd97-910db6342092
+  spec:
+    ingress:
+    - from:
+      - podSelector:
+          matchLabels:
+            run: security-client
+      ports:
+      - port: 80
+        protocol: TCP
+    podSelector:
+      matchLabels:
+        app: security-monitor
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"security-allow-dns","namespace":"seg-security"},"spec":{"egress":[{"ports":[{"port":53,"protocol":"UDP"},{"port":53,"protocol":"TCP"}],"to":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}}}]}],"podSelector":{},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-10-07T07:08:06Z"
+    generation: 1
+    name: security-allow-dns
+    namespace: seg-security
+    resourceVersion: "2484"
+    uid: b4036363-039e-473f-8264-6bb34c910446
+  spec:
+    egress:
+    - ports:
+      - port: 53
+        protocol: UDP
+      - port: 53
+        protocol: TCP
+      to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: kube-system
+    podSelector: {}
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"security-default-deny","namespace":"seg-security"},"spec":{"podSelector":{},"policyTypes":["Ingress","Egress"]}}
+    creationTimestamp: "2026-10-07T07:07:00Z"
+    generation: 1
+    name: security-default-deny
+    namespace: seg-security
+    resourceVersion: "2458"
+    uid: ebad5c62-33d0-442f-b3c5-4fb5717d0486
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"security-egress-to-monitor","namespace":"seg-security"},"spec":{"egress":[{"ports":[{"port":80,"protocol":"TCP"}],"to":[{"podSelector":{"matchLabels":{"app":"security-monitor"}}}]}],"podSelector":{"matchLabels":{"run":"security-client"}},"policyTypes":["Egress"]}}
+    creationTimestamp: "2026-10-07T07:10:48Z"
+    generation: 1
+    name: security-egress-to-monitor
+    namespace: seg-security
+    resourceVersion: "2561"
+    uid: 380a663a-e112-4da5-97e6-9156621d2238
+  spec:
+    egress:
+    - ports:
+      - port: 80
+        protocol: TCP
+      to:
+      - podSelector:
+          matchLabels:
+            app: security-monitor
+    podSelector:
+      matchLabels:
+        run: security-client
+    policyTypes:
+    - Egress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"allow-web-internal","namespace":"seg-web"},"spec":{"ingress":[{"from":[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"seg-web"}}}]}],"podSelector":{"matchLabels":{"app":"web-server"}},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:37:00Z"
+    generation: 1
+    name: allow-web-internal
+    namespace: seg-web
+    resourceVersion: "1566"
+    uid: 0e72228e-bc7c-43cc-b82e-64bef8a806ac
+  spec:
+    ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: seg-web
+    podSelector:
+      matchLabels:
+        app: web-server
+    policyTypes:
+    - Ingress
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"web-default-deny","namespace":"seg-web"},"spec":{"podSelector":{},"policyTypes":["Ingress"]}}
+    creationTimestamp: "2026-10-06T18:36:40Z"
+    generation: 1
+    name: web-default-deny
+    namespace: seg-web
+    resourceVersion: "1557"
+    uid: 73d3ffa6-1a80-4334-9544-b98b43e6f249
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+kind: List
+metadata:
+  resourceVersion: ""

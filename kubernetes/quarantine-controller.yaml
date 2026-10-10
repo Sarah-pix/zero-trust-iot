@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quarantine-controller
+  namespace: seg-iot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quarantine-controller
+  template:
+    metadata:
+      labels:
+        app: quarantine-controller
+    spec:
+      serviceAccountName: quarantine-controller
+      automountServiceAccountToken: true
+      containers:
+        - name: controller
+          image: quarantine-controller:1.0
+          imagePullPolicy: Never
+          command:
+            - python
+            - -c
+            - |
+              import time
+              print("Quarantine controller ready in read-only mode", flush=True)
+              while True:
+                  time.sleep(3600)
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zero-trust-security-monitor
+  namespace: seg-security
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zero-trust-security-monitor
+  template:
+    metadata:
+      labels:
+        app: zero-trust-security-monitor
+    spec:
+      containers:
+        - name: security-monitor
+          image: zero-trust-security-monitor:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8082
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zero-trust-security-monitor
+  namespace: seg-security
+spec:
+  type: ClusterIP
+  selector:
+    app: zero-trust-security-monitor
+  ports:
+    - name: http
+      port: 8082
+      targetPort: 8082
