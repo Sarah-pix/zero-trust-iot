@@ -21,3 +21,14 @@ secrets/
 # Local build artifacts
 dist/
 build/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Temporary backup files
+*.bak
+
+# Dashboard runtime data
+monitoring/dashboard/*.db
+monitoring/dashboard/*.db-journal

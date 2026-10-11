@@ -62,7 +62,7 @@ def get_target_pod(namespace, selector):
 
     result = subprocess.run(
         [
-            "sudo", "k3s", "kubectl",
+            "kubectl",
             "get", "pods",
             "-n", namespace,
             "-l", selector_text,

@@ -1,0 +1,121 @@
+"""Read-only Zero Trust access policy evaluation."""
+
+from datetime import datetime, timezone
+
+
+def evaluate_access(
+    device_id,
+    identity_verified,
+    risk_score,
+    requested_segment,
+    allowed_segments,
+    last_verified=None,
+):
+    """Return an access decision without changing Kubernetes resources."""
+
+    reasons = []
+
+    if not isinstance(device_id, str) or not device_id.strip():
+        return {
+            "decision": "DENY",
+            "reasons": ["invalid_device_identity"],
+            "policy_changed": False,
+        }
+
+    if identity_verified is not True:
+        return {
+            "device_id": device_id,
+            "decision": "DENY",
+            "reasons": ["identity_not_verified"],
+            "policy_changed": False,
+        }
+
+    if not isinstance(risk_score, (int, float)) or isinstance(risk_score, bool):
+        return {
+            "device_id": device_id,
+            "decision": "DENY",
+            "reasons": ["invalid_risk_score"],
+            "policy_changed": False,
+        }
+
+    if not 0 <= risk_score <= 100:
+        return {
+            "device_id": device_id,
+            "decision": "DENY",
+            "reasons": ["risk_score_out_of_range"],
+            "policy_changed": False,
+        }
+
+    if last_verified is not None:
+        try:
+            verified_at = datetime.fromisoformat(last_verified)
+            if verified_at.tzinfo is None:
+                raise ValueError("timezone_missing")
+            age_seconds = (
+                datetime.now(timezone.utc) - verified_at.astimezone(timezone.utc)
+            ).total_seconds()
+            if age_seconds > 300 or age_seconds < -30:
+                reasons.append("identity_verification_stale")
+        except (ValueError, TypeError):
+            reasons.append("identity_verification_invalid")
+
+    if reasons:
+        return {
+            "device_id": device_id,
+            "decision": "DENY",
+            "reasons": reasons,
+            "policy_changed": False,
+        }
+
+    if requested_segment not in allowed_segments:
+        return {
+            "device_id": device_id,
+            "requested_segment": requested_segment,
+            "decision": "DENY",
+            "reasons": ["segment_not_authorized"],
+            "policy_changed": False,
+        }
+
+    if risk_score >= 70:
+        decision = "DENY"
+        reasons.append("risk_critical")
+    elif risk_score >= 40:
+        decision = "RESTRICT"
+        reasons.append("risk_elevated")
+    else:
+        decision = "ALLOW"
+        reasons.append("identity_and_segment_approved")
+
+    return {
+        "device_id": device_id,
+        "requested_segment": requested_segment,
+        "risk_score": risk_score,
+        "decision": decision,
+        "reasons": reasons,
+        "policy_changed": False,
+        "mode": "READ_ONLY",
+    }
+
+
+if __name__ == "__main__":
+    import json
+
+    now = datetime.now(timezone.utc).isoformat()
+    examples = [
+        ("iot-sensor-001", True, 0, "seg-iot"),
+        ("quarantine-test-01", True, 40, "seg-iot"),
+        ("unknown-device", False, 10, "seg-iot"),
+        ("iot-sensor-001", True, 85, "seg-iot"),
+        ("iot-sensor-001", True, 5, "seg-database"),
+    ]
+
+    for device_id, verified, risk, segment in examples:
+        result = evaluate_access(
+            device_id=device_id,
+            identity_verified=verified,
+            risk_score=risk,
+            requested_segment=segment,
+            allowed_segments=["seg-iot"],
+            last_verified=now,
+        )
+        print(json.dumps(result))

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Trust | Security Operations</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b1020; --panel:#131b2e; --line:#28344b;
+  --text:#e8eef9; --muted:#96a5bd; --blue:#72a7ff;
+  --green:#42d6a0; --yellow:#f6c969; --red:#ff7185;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+header {
+  display:flex; justify-content:space-between; align-items:center;
+  gap:16px; padding:22px 5%; border-bottom:1px solid var(--line);
+  background:#0e1527;
+}
+.brand { font-size:18px; font-weight:750; letter-spacing:.3px; }
+.brand span { color:var(--blue); }
+.subtitle { color:var(--muted); font-size:12px; }
+.status {
+  border:1px solid #246b55; color:var(--green); border-radius:20px;
+  padding:6px 12px; font-size:12px; white-space:nowrap;
+}
+main { max-width:1250px; margin:auto; padding:28px 22px 45px; }
+h1 { margin:0 0 5px; font-size:27px; }
+.intro { margin:0 0 24px; color:var(--muted); }
+.section-title {
+  font-size:13px; color:var(--muted); text-transform:uppercase;
+  letter-spacing:1.2px; margin:27px 0 12px;
+}
+.grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.card {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:18px; min-width:0;
+}
+.metric-label { color:var(--muted); font-size:12px; }
+.metric { font-size:28px; font-weight:750; margin:8px 0 3px; }
+.note { color:var(--muted); font-size:12px; }
+.green { color:var(--green); } .blue { color:var(--blue); }
+.yellow { color:var(--yellow); } .red { color:var(--red); }
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.row {
+  display:flex; justify-content:space-between; align-items:center;
+  gap:12px; padding:12px 0; border-bottom:1px solid var(--line);
+}
+.row:last-child { border-bottom:0; }
+.pill {
+  display:inline-block; border-radius:6px; padding:3px 8px;
+  font-size:11px; font-weight:700; background:#25324a;
+}
+.pill.green { background:#123c32; }
+.pill.yellow { background:#493a1d; }
+.pill.red { background:#4b2632; }
+.banner {
+  padding:14px 16px; border-radius:9px; border:1px solid #695328;
+  background:#302717; color:#ffe0a0; margin-top:14px;
+}
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:600px; }
+th,td { padding:12px 10px; text-align:left; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+td { font-size:12px; }
+.empty { color:var(--muted); text-align:center; padding:24px 8px; }
+footer { color:var(--muted); font-size:11px; margin-top:25px; }
+@media(max-width:800px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .two-col { grid-template-columns:1fr; }
+  header { padding:16px 20px; }
+}
+@media(max-width:440px) {
+  .grid { grid-template-columns:1fr 1fr; gap:8px; }
+  .card { padding:13px; } .metric { font-size:23px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand"><span>ZT</span> / SECURITY OPERATIONS</div>
+    <div class="subtitle">Continuous monitoring · Microsegmentation · Device trust</div>
+  </div>
+  <div class="status">● READ-ONLY MODE</div>
+</header>
+
+<main>
+  <h1>Security overview</h1>
+  <p class="intro">Zero Trust IoT monitoring and policy-enforcement prototype</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="metric-label">Dashboard mode</div>
+      <div class="metric blue">LOCAL</div>
+      <div class="note">Live local monitoring</div>
+    </section>
+    <section class="card">
+      <div class="metric-label">Risk assessments</div>
+      <div class="metric">—</div>
+      <div class="note">Refreshing every 5 seconds</div>
+    </section>
+    <section class="card">
+      <div class="metric-label">High-risk events</div>
+      <div class="metric red">—</div>
+      <div class="note">Latest security assessments</div>
+    </section>
+    <section class="card">
+      <div class="metric-label">Quarantine actions</div>
+      <div class="metric yellow">DRY-RUN</div>
+      <div class="note">No Kubernetes changes</div>
+    </section>
+  </div>
+
+  <div class="section-title">Security posture</div>
+  <div class="two-col">
+    <section class="card">
+      <h3>Risk classification</h3>
+      <div class="row"><span>LOW</span><span class="pill green">0–19</span></div>
+      <div class="row"><span>MEDIUM</span><span class="pill yellow">20–39</span></div>
+      <div class="row"><span>HIGH</span><span class="pill red">40–100</span></div>
+      <p class="note">Based on the current monitor's risk thresholds.</p>
+    </section>
+    <section class="card">
+      <h3>Enforcement safeguards</h3>
+      <div class="row"><span>Event receiver</span><span class="pill">READ-ONLY</span></div>
+      <div class="row"><span>Quarantine</span><span class="pill yellow">SIMULATED</span></div>
+      <div class="row"><span>Kubernetes mutation</span><span class="pill green">DISABLED</span></div>
+      <p class="note">These labels describe the configured prototype mode, not a live health check.</p>
+    </section>
+  </div>
+
+  <div class="section-title">Device telemetry</div>
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device ID</th><th>Temperature</th><th>Humidity</th><th>Battery</th><th>Risk</th><th>Access Decision</th></tr></thead>
+        <tbody><tr><td colspan="6" class="empty">Live telemetry is not connected yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="section-title">Zero Trust Access Decisions</div>
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device</th><th>Risk Score</th><th>Requested Segment</th><th>Policy Decision</th><th>Reason</th></tr></thead>
+        <tbody><tr><td colspan="5" class="empty">No Zero Trust decisions loaded.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="section-title">Security event history</div>
+  <section class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Timestamp</th><th>Device</th><th>Risk</th><th>Action</th><th>Decision</th></tr></thead>
+        <tbody><tr><td colspan="5" class="empty">No event history loaded. This dashboard does not invent security events.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="banner">
+    <strong>Safety notice:</strong> This dashboard reads retained Kubernetes logs through a local API.
+    It does not trigger quarantine or change Kubernetes.
+    The existing security receiver remains read-only.
+  </div>
+
+  <footer>
+    Zero Trust IoT Prototype · Local dashboard · No external scripts or analytics
+  </footer>
+</main>
+
+
+
+
+<script id="ZT_LIVE_DASHBOARD">
+(() => {
+  const metrics = document.querySelectorAll('.grid .metric');
+  const cards = document.querySelectorAll('.card');
+  const tables = document.querySelectorAll('.card table');
+  const banner = document.querySelector('.banner');
+
+  function cell(row, value, className = '') {
+    const td = document.createElement('td');
+    td.textContent = value == null ? '—' : String(value);
+    if (className) td.className = className;
+    row.appendChild(td);
+  }
+
+  function empty(body, columns, message) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = columns;
+    td.className = 'empty';
+    td.textContent = message;
+    tr.appendChild(td);
+    body.replaceChildren(tr);
+  }
+
+  function riskCell(row, risk) {
+    const color = risk === 'HIGH' ? 'red' :
+      risk === 'MEDIUM' ? 'yellow' :
+      risk === 'LOW' ? 'green' : '';
+    cell(row, risk || 'UNKNOWN', color ? 'pill ' + color : 'pill');
+  }
+
+  function accessDecision(assessment) {
+    if (!assessment) return 'PENDING';
+    const score = Number(assessment.risk_score);
+    if (!Number.isFinite(score) || score < 0 || score > 100) return 'DENY';
+    if (score >= 70) return 'DENY';
+    if (score >= 40) return 'RESTRICT';
+    return 'ALLOW';
+  }
+
+  function accessCell(row, decision) {
+    const color = decision === 'ALLOW' ? 'green' :
+      decision === 'RESTRICT' ? 'yellow' :
+      decision === 'DENY' ? 'red' : '';
+    cell(row, decision, color ? 'pill ' + color : 'pill');
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch('/api/snapshot', {cache: 'no-store'});
+      if (!response.ok) throw new Error('API returned HTTP ' + response.status);
+      const data = await response.json();
+      const telemetry = Array.isArray(data.telemetry) ? data.telemetry : [];
+      const assessments = Array.isArray(data.persistent_assessments)
+        ? data.persistent_assessments
+        : (Array.isArray(data.assessments) ? data.assessments : []);
+      const latestDeviceAssessments = Array.isArray(data.latest_device_assessments)
+        ? data.latest_device_assessments
+        : assessments;
+
+      if (metrics[1]) metrics[1].textContent = String(assessments.length);
+      if (metrics[2]) metrics[2].textContent =
+        String(assessments.filter(a => a.risk_level === 'HIGH').length);
+
+      // Keep only the newest telemetry sample for each device.
+      const devices = new Map();
+      telemetry.forEach(record => {
+        const t = record.telemetry || record;
+        if (t.device_id) devices.set(t.device_id, t);
+      });
+      const assessmentByDevice = new Map();
+      latestDeviceAssessments.forEach(a => {
+        if (a.device_id) assessmentByDevice.set(a.device_id, a);
+      });
+
+      // Include devices found in saved security history, even when
+      // their latest live telemetry is no longer available.
+      assessmentByDevice.forEach((assessment, id) => {
+        if (!devices.has(id)) {
+          devices.set(id, { device_id: id });
+        }
+      });
+
+      if (tables[0]) {
+        const body = tables[0].tBodies[0];
+        if (!devices.size) {
+          empty(body, 5, 'No telemetry records available from the API.');
+        } else {
+          const fragment = document.createDocumentFragment();
+          devices.forEach((t, id) => {
+            const tr = document.createElement('tr');
+            const a = assessmentByDevice.get(id) || t.assessment;
+            cell(tr, id);
+            cell(tr, t.temperature_c == null ? '—' : Number(t.temperature_c).toFixed(1) + ' °C');
+            cell(tr, t.humidity_percent == null ? '—' : Number(t.humidity_percent).toFixed(1) + '%');
+            cell(tr, t.battery_percent == null ? '—' : Number(t.battery_percent).toFixed(0) + '%');
+            riskCell(tr, a ? a.risk_level : 'PENDING');
+            accessCell(tr, accessDecision(a));
+            fragment.appendChild(tr);
+          });
+          body.replaceChildren(fragment);
+        }
+      }
+
+      const policyDecisions = Array.isArray(data.zero_trust_decisions)
+        ? data.zero_trust_decisions : [];
+
+      if (tables[1]) {
+        const body = tables[1].tBodies[0];
+        if (!policyDecisions.length) {
+          empty(body, 5, 'No Zero Trust decisions available.');
+        } else {
+          const fragment = document.createDocumentFragment();
+          policyDecisions.forEach(d => {
+            const tr = document.createElement('tr');
+            cell(tr, d.device_id || '—');
+            cell(tr, d.risk_score == null ? '—' : `${d.risk_score}/100`);
+            cell(tr, d.requested_segment || '—');
+
+            const decision = String(d.decision || 'UNKNOWN').toUpperCase();
+            const decisionColor = decision === 'ALLOW' ? 'green' :
+              decision === 'RESTRICT' ? 'yellow' :
+              decision === 'DENY' ? 'red' : '';
+            cell(tr, decision, decisionColor ? 'pill ' + decisionColor : 'pill');
+
+            cell(tr, Array.isArray(d.reasons) ? d.reasons.join(', ') : '—');
+            fragment.appendChild(tr);
+          });
+          body.replaceChildren(fragment);
+        }
+      }
+
+      if (tables[2]) {
+        const body = tables[2].tBodies[0];
+        if (!assessments.length) {
+          empty(body, 5, 'No security assessments available.');
+        } else {
+          const fragment = document.createDocumentFragment();
+          assessments.slice(-50).reverse().forEach(a => {
+            const tr = document.createElement('tr');
+            cell(tr, a.timestamp);
+            cell(tr, a.device_id);
+            riskCell(tr, a.risk_level);
+            cell(tr, a.action);
+            cell(tr, a.event_delivery?.reason ||
+              (a.event_delivery?.forwarded ? 'Forwarded' : 'Not forwarded'));
+            fragment.appendChild(tr);
+          });
+          body.replaceChildren(fragment);
+        }
+      }
+
+      if (banner) {
+        banner.textContent = '';
+        const strong = document.createElement('strong');
+        strong.textContent = 'Read-only monitoring: ';
+        banner.append(strong, document.createTextNode(
+          'Data refreshed from retained Kubernetes logs. Quarantine remains simulated; ' +
+          'this dashboard does not make Kubernetes changes. Log access is not a service-health check.'
+        ));
+      }
+    } catch (error) {
+      if (banner) banner.textContent =
+        'Dashboard API unavailable. Check the local dashboard server; security safeguards are unchanged.';
+      console.error('Dashboard refresh failed:', error);
+    }
+  }
+
+  refresh();
+  setInterval(refresh, 5000);
+})();
+</script>
+
+</body>
+</html>
