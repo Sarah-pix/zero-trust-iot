@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-simulator-to-event-receiver
+  namespace: seg-iot
+spec:
+  podSelector:
+    matchLabels:
+      app: zero-trust-event-receiver
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: iot-sensor-simulator
+      ports:
+        - protocol: TCP
+          port: 8083
