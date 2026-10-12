@@ -1,0 +1,68 @@
+Zero-Trust IoT — Network Policy Evidence
+2026-10-12T21:11:52+00:00
+
+=== Cluster ===
+NAME              STATUS   ROLES           AGE    VERSION        INTERNAL-IP     EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION                             CONTAINER-RUNTIME
+laptop-3nb66del   Ready    control-plane   6d2h   v1.36.5+k3s1   172.31.253.13   <none>        Ubuntu 26.04 LTS   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4-k3s1.36
+
+=== Security namespace policies ===
+NAME                                  POD-SELECTOR                      AGE
+allow-security-client                 app=security-monitor              5d14h
+allow-telemetry-to-security-monitor   app=zero-trust-security-monitor   3d3h
+monitor-to-event-receiver-egress      app=zero-trust-security-monitor   2d5h
+security-allow-dns                    <none>                            5d14h
+security-default-deny                 <none>                            5d14h
+security-egress-to-monitor            run=security-client               5d14h
+
+=== Monitor ingress policy ===
+Name:         allow-telemetry-to-security-monitor
+Namespace:    seg-security
+Created on:   2026-10-09 17:16:52 +0000 UTC
+Labels:       <none>
+Annotations:  <none>
+Spec:
+  PodSelector:     app=zero-trust-security-monitor
+  Allowing ingress traffic:
+    To Port: 8082/TCP
+    From:
+      NamespaceSelector: kubernetes.io/metadata.name=seg-app
+      PodSelector: app=telemetry-receiver
+  Not affecting egress traffic
+  Policy Types: Ingress
+
+=== Monitor-to-receiver egress policy ===
+Name:         monitor-to-event-receiver-egress
+Namespace:    seg-security
+Created on:   2026-10-10 15:36:08 +0000 UTC
+Labels:       <none>
+Annotations:  <none>
+Spec:
+  PodSelector:     app=zero-trust-security-monitor
+  Not affecting ingress traffic
+  Allowing egress traffic:
+    To Port: 8083/TCP
+    To:
+      NamespaceSelector: kubernetes.io/metadata.name=seg-iot
+      PodSelector: app=zero-trust-event-receiver
+  Policy Types: Egress
+
+=== Installed monitor ingress rules ===
+-A KUBE-NWPLCY-ITQ5C3KHQQN2N3J6 -p tcp -m comment --comment "rule to ACCEPT traffic from source pods to dest pods selected by policy name allow-telemetry-to-security-monitor namespace seg-security" -m set --match-set KUBE-SRC-5UVYIJJBUG34XAKU src -m set --match-set KUBE-DST-AT37OIFIMNWQ2GBY dst -m tcp --dport 8082 -j MARK --set-xmark 0x10000/0x10000
+-A KUBE-NWPLCY-ITQ5C3KHQQN2N3J6 -p tcp -m comment --comment "rule to ACCEPT traffic from source pods to dest pods selected by policy name allow-telemetry-to-security-monitor namespace seg-security" -m set --match-set KUBE-SRC-5UVYIJJBUG34XAKU src -m set --match-set KUBE-DST-AT37OIFIMNWQ2GBY dst -m tcp --dport 8082 -m mark --mark 0x10000/0x10000 -j RETURN
+-A KUBE-NWPLCY-ITQ5C3KHQQN2N3J6 -m comment --comment "rule to log dropped traffic" -m limit --limit 10/min --limit-burst 10 -m mark ! --mark 0x10000/0x10000 -j NFLOG --nflog-prefix "DROP by policy seg-security/allow-telemetry-to-security-monitor" --nflog-group 100
+-A KUBE-POD-FW-TCCVZ4SYDRFH6SNM -d 10.42.0.56/32 -m comment --comment "run through nw policy allow-telemetry-to-security-monitor" -j KUBE-NWPLCY-ITQ5C3KHQQN2N3J6
+
+=== Installed default-deny rules ===
+-A KUBE-NWPLCY-7WC7ZXUH2PWJP56Y -m comment --comment "rule to log dropped traffic" -m limit --limit 10/min --limit-burst 10 -m mark ! --mark 0x10000/0x10000 -j NFLOG --nflog-prefix "DROP by policy seg-security/security-default-deny" --nflog-group 100
+-A KUBE-POD-FW-T4BBCW5B4WDFLKND -m comment --comment "run through nw policy security-default-deny" -j KUBE-NWPLCY-7WC7ZXUH2PWJP56Y
+-A KUBE-POD-FW-TCCVZ4SYDRFH6SNM -m comment --comment "run through nw policy security-default-deny" -j KUBE-NWPLCY-7WC7ZXUH2PWJP56Y
+
+=== Monitor health via telemetry receiver ===
+{"status": "healthy"}
+
+=== Event receiver health via monitor ===
+{"status": "healthy", "mode": "READ_ONLY"}
+
+=== Unauthorized app-server attempt ===
+Previously observed: curl exit 7, HTTP 000.
+Interpretation: connection failed; policy causality not yet proven.
