@@ -88,3 +88,83 @@ class EventReceiverTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EventReceiverAuthenticationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import threading
+        from http.server import ThreadingHTTPServer
+        from unittest.mock import patch
+        import event_receiver
+
+        cls.event_receiver = event_receiver
+        cls.patch = patch
+        cls.token_patch = patch.object(
+            event_receiver, "EVENT_TOKEN", "test-token-for-unit-tests"
+        )
+        cls.token_patch.start()
+
+        cls.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), event_receiver.EventHandler
+        )
+        cls.thread = threading.Thread(
+            target=cls.server.serve_forever, daemon=True
+        )
+        cls.thread.start()
+        cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=2)
+        cls.token_patch.stop()
+
+    def post_event(self, token=None):
+        import json
+        import urllib.error
+        import urllib.request
+
+        request = urllib.request.Request(
+            self.base_url + "/event",
+            data=json.dumps({
+                "device_id": "quarantine-test-01",
+                "risk_level": "HIGH",
+                "action": "ALERT",
+            }).encode("utf-8"),
+            headers={
+                **({"X-Event-Token": token} if token is not None else {}),
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=3) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.read()
+
+    def test_missing_token_is_rejected(self):
+        status, body = self.post_event()
+        self.assertEqual(status, 401)
+        self.assertIn(b"unauthorized", body)
+
+    def test_invalid_token_is_rejected(self):
+        status, body = self.post_event("wrong-token")
+        self.assertEqual(status, 401)
+        self.assertIn(b"unauthorized", body)
+
+    def test_valid_token_passes_authentication(self):
+        from unittest.mock import patch
+
+        with patch.object(
+            self.event_receiver,
+            "load_registry",
+            return_value={},
+        ):
+            status, body = self.post_event("test-token-for-unit-tests")
+
+        # An authenticated request proceeds to event validation.
+        self.assertEqual(status, 400)
+        self.assertNotIn(b"unauthorized", body)
