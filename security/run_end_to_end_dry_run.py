@@ -1,3 +1,5 @@
+"""Authenticated end-to-end telemetry and quarantine dry-run test."""
+
 import json
 import subprocess
 import sys
@@ -6,25 +8,64 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONTROLLER = PROJECT_ROOT / "security" / "quarantine_controller.py"
 
-# Run the telemetry request inside Kubernetes, where cluster DNS works.
+# Authenticate and send synthetic high-temperature telemetry inside the cluster.
 cluster_test = r'''
 import json
 import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
+import os
+import sys
+
+# Use the simulator's existing authentication implementation.
+sys.path.insert(0, "/app")
+from device_identity import sign_challenge
+
+device_id = "quarantine-test-01"
+base_url = "http://telemetry-receiver.seg-app.svc.cluster.local:8080"
 
 reading = {
-    "device_id": "quarantine-test-01",
+    "device_id": device_id,
     "timestamp": datetime.now(timezone.utc).isoformat(),
     "temperature_c": 99,
     "humidity_percent": 54.2,
     "battery_percent": 88,
 }
+
+# Load the device key from the simulator's mounted secret directory.
+secret_dir = Path(os.environ.get("DEVICE_SECRETS_DIR", "/run/device-secrets"))
+key = bytes.fromhex((secret_dir / f"{device_id}.key").read_text().strip())
+
+# Request a fresh challenge.
+challenge_url = (
+    f"{base_url}/challenge?device_id={device_id}"
+)
+with urllib.request.urlopen(challenge_url, timeout=5) as response:
+    challenge_result = json.loads(response.read().decode())
+
+challenge = challenge_result["challenge"]
+
+# Sign the exact telemetry payload.
+signature = sign_challenge(
+    device_id,
+    challenge,
+    key,
+    payload=reading,
+)
+
 request = urllib.request.Request(
-    "http://telemetry-receiver.seg-app.svc.cluster.local:8080/telemetry",
-    data=json.dumps(reading).encode(),
-    headers={"Content-Type": "application/json"},
+    f"{base_url}/telemetry",
+    data=json.dumps(
+        reading, separators=(",", ":"), allow_nan=False
+    ).encode(),
+    headers={
+        "Content-Type": "application/json",
+        "X-Device-Challenge": challenge,
+        "X-Device-Signature": signature,
+    },
     method="POST",
 )
+
 with urllib.request.urlopen(request, timeout=5) as response:
     print(response.read().decode())
 '''
@@ -40,11 +81,13 @@ try:
         text=True,
         timeout=15,
     )
+
     if response.returncode != 0:
         raise RuntimeError(response.stderr.strip() or "kubectl exec failed")
 
     receiver_result = json.loads(response.stdout.strip())
     assessment = receiver_result.get("security_assessment")
+
     if not isinstance(assessment, dict):
         raise ValueError("Receiver returned no security assessment")
 
@@ -62,12 +105,14 @@ try:
         cwd=PROJECT_ROOT,
         timeout=10,
     )
+
     if decision_result.returncode != 0:
         raise RuntimeError(
             decision_result.stderr.strip() or "Controller dry-run failed"
         )
 
     decision = json.loads(decision_result.stdout)
+
     print(json.dumps({
         "telemetry_assessment": assessment,
         "quarantine_decision": decision,
