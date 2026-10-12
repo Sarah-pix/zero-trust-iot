@@ -18,12 +18,20 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
+        fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: simulator
-          image: docker.io/library/zero-trust-iot-simulator:1.0
+          image: docker.io/library/zero-trust-iot-simulator:1.1
           imagePullPolicy: Never
+          env:
+            - name: DEVICE_SECRETS_DIR
+              value: /run/device-secrets
+          volumeMounts:
+            - name: device-credentials
+              mountPath: /run/device-secrets
+              readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -37,3 +45,8 @@ spec:
             limits:
               cpu: 100m
               memory: 64Mi
+      volumes:
+        - name: device-credentials
+          secret:
+            secretName: device-credentials
+            defaultMode: 0440

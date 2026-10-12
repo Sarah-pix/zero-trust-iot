@@ -1,9 +1,17 @@
+
 {
   "iot-test-01": {
     "namespace": "seg-iot",
     "workload": "iot-device",
     "selector": {
       "app": "iot-device"
+    }
+  },
+  "iot-sensor-001": {
+    "namespace": "seg-iot",
+    "workload": "iot-sensor-simulator",
+    "selector": {
+      "app": "iot-sensor-simulator"
     }
   },
   "quarantine-test-01": {

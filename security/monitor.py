@@ -143,9 +143,33 @@ def forward_event(event):
             }
 
     except urllib.error.HTTPError as exc:
-        # Do not log the token or request headers.
-        logging.warning("event_forwarding_http_error status=%s", exc.code)
-        return {"forwarded": False, "reason": "receiver_http_error"}
+        # Never log request headers or authentication tokens.
+        try:
+            error_body = json.loads(exc.read(2048))
+            error_code = (
+                error_body.get("error", "unknown")
+                if isinstance(error_body, dict)
+                else "unknown"
+            )
+            if not isinstance(error_code, str):
+                error_code = "unknown"
+            error_code = "".join(
+                char for char in error_code
+                if char.isalnum() or char in "_-"
+            )[:64] or "unknown"
+        except (ValueError, json.JSONDecodeError):
+            error_code = "unparseable_response"
+        except OSError:
+            error_code = "response_read_failed"
+        logging.warning(
+            "event_forwarding_http_error status=%s reason=%s",
+            exc.code,
+            error_code,
+        )
+        return {
+            "forwarded": False,
+            "reason": "receiver_http_error",
+        }
     except (
         urllib.error.URLError,
         TimeoutError,

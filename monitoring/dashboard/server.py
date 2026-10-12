@@ -142,20 +142,36 @@ def snapshot():
     persistent_assessments = get_recent_events(100)
     latest_device_assessments = get_latest_events_per_device()
 
-    # Demonstration only: identity is assumed verified for policy testing.
+    # Demonstration only: device identity is not verified by this dashboard.
+
+    # Demonstration only: device identity is not verified by this dashboard.
     # This does not authenticate devices or modify Kubernetes resources.
     from datetime import datetime, timezone
-    verified_at = datetime.now(timezone.utc).isoformat()
+
     zero_trust_decisions = []
+
     for event in latest_device_assessments:
+        assessment_available = (
+            isinstance(event, dict)
+            and isinstance(event.get("risk_score"), (int, float))
+            and not isinstance(event.get("risk_score"), bool)
+            and event.get("risk_level") in {"LOW", "MEDIUM", "HIGH"}
+        )
+
         zero_trust_decisions.append(evaluate_access(
             device_id=event.get("device_id"),
-            identity_verified=True,
-            risk_score=event.get("risk_score"),
+            identity_verified=False,
+            risk_score=(
+                event.get("risk_score")
+                if assessment_available
+                else None
+            ),
             requested_segment="seg-iot",
             allowed_segments=["seg-iot"],
-            last_verified=verified_at,
+            last_verified=None,
+            assessment_available=assessment_available,
         ))
+
 
     # Preserve older HIGH-risk events alongside the recent event window.
     from event_store import get_high_risk_events

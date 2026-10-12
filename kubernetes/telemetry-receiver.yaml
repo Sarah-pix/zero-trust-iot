@@ -13,12 +13,29 @@ spec:
       labels:
         app: telemetry-receiver
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: telemetry-receiver
-          image: zero-trust-telemetry:1.0
+          image: zero-trust-telemetry:1.2
           imagePullPolicy: Never
           ports:
             - containerPort: 8080
+          env:
+            - name: DEVICE_SECRETS_DIR
+              value: /run/device-secrets
+            - name: DEVICE_REGISTRY_PATH
+              value: /app/security/device_registry.json
+          volumeMounts:
+            - name: device-credentials
+              mountPath: /run/device-secrets
+              readOnly: true
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
@@ -26,6 +43,11 @@ spec:
             capabilities:
               drop:
                 - ALL
+      volumes:
+        - name: device-credentials
+          secret:
+            secretName: device-credentials
+            defaultMode: 0440
 ---
 apiVersion: v1
 kind: Service

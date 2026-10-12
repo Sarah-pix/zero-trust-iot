@@ -1,3 +1,4 @@
+
 """Read-only Zero Trust access policy evaluation."""
 
 from datetime import datetime, timezone
@@ -10,32 +11,52 @@ def evaluate_access(
     requested_segment,
     allowed_segments,
     last_verified=None,
+    assessment_available=True,
 ):
     """Return an access decision without changing Kubernetes resources."""
 
     reasons = []
 
+    # Fail closed when security verification is unavailable.
+    if assessment_available is not True:
+        return {
+            "device_id": device_id,
+            "decision": "DENY",
+            "reasons": ["security_assessment_unavailable"],
+            "policy_changed": False,
+            "mode": "READ_ONLY",
+        }
+
+    # Validate device identity.
     if not isinstance(device_id, str) or not device_id.strip():
         return {
             "decision": "DENY",
             "reasons": ["invalid_device_identity"],
             "policy_changed": False,
+            "mode": "READ_ONLY",
         }
 
+    # Identity must be explicitly verified.
     if identity_verified is not True:
         return {
             "device_id": device_id,
             "decision": "DENY",
             "reasons": ["identity_not_verified"],
             "policy_changed": False,
+            "mode": "READ_ONLY",
         }
 
-    if not isinstance(risk_score, (int, float)) or isinstance(risk_score, bool):
+    # Validate the risk score.
+    if (
+        not isinstance(risk_score, (int, float))
+        or isinstance(risk_score, bool)
+    ):
         return {
             "device_id": device_id,
             "decision": "DENY",
             "reasons": ["invalid_risk_score"],
             "policy_changed": False,
+            "mode": "READ_ONLY",
         }
 
     if not 0 <= risk_score <= 100:
@@ -44,18 +65,25 @@ def evaluate_access(
             "decision": "DENY",
             "reasons": ["risk_score_out_of_range"],
             "policy_changed": False,
+            "mode": "READ_ONLY",
         }
 
+    # Check whether identity verification is still fresh.
     if last_verified is not None:
         try:
             verified_at = datetime.fromisoformat(last_verified)
+
             if verified_at.tzinfo is None:
                 raise ValueError("timezone_missing")
+
             age_seconds = (
-                datetime.now(timezone.utc) - verified_at.astimezone(timezone.utc)
+                datetime.now(timezone.utc)
+                - verified_at.astimezone(timezone.utc)
             ).total_seconds()
+
             if age_seconds > 300 or age_seconds < -30:
                 reasons.append("identity_verification_stale")
+
         except (ValueError, TypeError):
             reasons.append("identity_verification_invalid")
 
@@ -65,23 +93,33 @@ def evaluate_access(
             "decision": "DENY",
             "reasons": reasons,
             "policy_changed": False,
+            "mode": "READ_ONLY",
         }
 
-    if requested_segment not in allowed_segments:
+    # Validate the requested network segment.
+    if (
+        not isinstance(allowed_segments, (list, tuple, set))
+        or not isinstance(requested_segment, str)
+        or requested_segment not in allowed_segments
+    ):
         return {
             "device_id": device_id,
             "requested_segment": requested_segment,
             "decision": "DENY",
             "reasons": ["segment_not_authorized"],
             "policy_changed": False,
+            "mode": "READ_ONLY",
         }
 
+    # Apply the existing risk thresholds.
     if risk_score >= 70:
         decision = "DENY"
         reasons.append("risk_critical")
+
     elif risk_score >= 40:
         decision = "RESTRICT"
         reasons.append("risk_elevated")
+
     else:
         decision = "ALLOW"
         reasons.append("identity_and_segment_approved")
@@ -101,6 +139,7 @@ if __name__ == "__main__":
     import json
 
     now = datetime.now(timezone.utc).isoformat()
+
     examples = [
         ("iot-sensor-001", True, 0, "seg-iot"),
         ("quarantine-test-01", True, 40, "seg-iot"),
@@ -119,3 +158,15 @@ if __name__ == "__main__":
             last_verified=now,
         )
         print(json.dumps(result))
+
+    # Demonstrate fail-safe behavior without changing resources.
+    fail_safe_result = evaluate_access(
+        device_id="iot-sensor-001",
+        identity_verified=True,
+        risk_score=0,
+        requested_segment="seg-iot",
+        allowed_segments=["seg-iot"],
+        last_verified=now,
+        assessment_available=False,
+    )
+    print(json.dumps(fail_safe_result))
