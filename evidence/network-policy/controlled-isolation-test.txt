@@ -1,0 +1,30 @@
+Zero-Trust IoT — Controlled Isolation Test
+==========================================
+
+Test target:
+  http://zero-trust-security-monitor.seg-security.svc.cluster.local:8082/health
+
+Unauthorized source:
+  Deployment app-server in namespace seg-app
+
+Observed result:
+  curl exit code: 7
+  HTTP status: 000
+  Error: Could not connect to server
+
+Monitor-ingress policy NFLOG counter:
+  Before: 1 packet, 60 bytes
+  After:  2 packets, 120 bytes
+  Delta:  1 packet, 60 bytes
+
+Interpretation:
+  The unauthorized connection failed, and the monitor-ingress policy's
+  logging counter increased during the isolated attempt. This supports
+  the intended isolation behavior. The counter does not independently
+  identify the source of the logged packet, so attribution is described
+  as correlated evidence rather than absolute proof.
+
+Safety:
+  No NetworkPolicy changes were made.
+  Automatic quarantine remains disabled.
+  The event receiver remains in READ_ONLY mode.
