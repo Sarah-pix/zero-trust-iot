@@ -1,0 +1,45 @@
+# Current NetworkPolicy Enforcement Investigation
+
+2026-10-13T05:36:36+00:00
+
+## Node status
+NAME              STATUS   ROLES           AGE     VERSION        INTERNAL-IP     EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION                             CONTAINER-RUNTIME
+laptop-3nb66del   Ready    control-plane   6d11h   v1.36.5+k3s1   172.31.253.13   <none>        Ubuntu 26.04 LTS   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4-k3s1.36
+
+## IoT pod
+NAME                          READY   STATUS    RESTARTS   AGE     IP          NODE              NOMINATED NODE   READINESS GATES   LABELS
+iot-device-559975749b-pndnf   1/1     Running   0          6d11h   10.42.0.9   laptop-3nb66del   <none>           <none>            app=iot-device,pod-template-hash=559975749b
+
+## App-server pod
+NAME                          READY   STATUS    RESTARTS   AGE     IP           NODE              NOMINATED NODE   READINESS GATES   LABELS
+app-server-85b7864cc6-fkd96   1/1     Running   0          6d11h   10.42.0.12   laptop-3nb66del   <none>           <none>            app=app-server,pod-template-hash=85b7864cc6
+
+## IoT egress policy
+Name:         iot-egress-to-app
+Namespace:    seg-iot
+Created on:   2026-10-06 18:40:53 +0000 UTC
+Labels:       <none>
+Annotations:  <none>
+Spec:
+  PodSelector:     security-state notin (quarantined)
+  Not affecting ingress traffic
+  Allowing egress traffic:
+    To Port: 80/TCP
+    To:
+      NamespaceSelector: kubernetes.io/metadata.name=seg-app
+  Policy Types: Egress
+
+## App ingress policy
+Name:         allow-iot-to-app
+Namespace:    seg-app
+Created on:   2026-10-06 18:38:37 +0000 UTC
+Labels:       <none>
+Annotations:  <none>
+Spec:
+  PodSelector:     app=app-server
+  Allowing ingress traffic:
+    To Port: <any> (traffic allowed to all ports)
+    From:
+      NamespaceSelector: kubernetes.io/metadata.name=seg-iot
+  Not affecting egress traffic
+  Policy Types: Ingress
