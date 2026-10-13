@@ -1,7 +1,7 @@
-
 import json
 import os
 import random
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -16,7 +16,33 @@ RECEIVER_BASE_URL = os.environ.get(
 )
 RECEIVER_URL = f"{RECEIVER_BASE_URL.rstrip('/')}/telemetry"
 CHALLENGE_URL = f"{RECEIVER_BASE_URL.rstrip('/')}/challenge"
+RECEIVER_MTLS = os.environ.get("RECEIVER_MTLS", "false").lower() == "true"
 
+
+def build_url_opener():
+    if not RECEIVER_MTLS:
+        return urllib.request.build_opener()
+
+    ca_file = os.environ.get("RECEIVER_CA_FILE")
+    client_cert = os.environ.get("RECEIVER_CLIENT_CERT")
+    client_key = os.environ.get("RECEIVER_CLIENT_KEY")
+
+    if not all((ca_file, client_cert, client_key)):
+        raise RuntimeError(
+            "mTLS requires RECEIVER_CA_FILE, RECEIVER_CLIENT_CERT, "
+            "and RECEIVER_CLIENT_KEY"
+        )
+
+    context = ssl.create_default_context(cafile=ca_file)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.load_cert_chain(certfile=client_cert, keyfile=client_key)
+
+    return urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=context)
+    )
+
+
+URL_OPENER = build_url_opener()
 # Keep the device list aligned with the device registry.
 DEVICES = [
     {
@@ -77,7 +103,7 @@ def get_challenge(device_id):
         method="GET",
     )
 
-    with urllib.request.urlopen(request, timeout=3) as response:
+    with URL_OPENER.open(request, timeout=3) as response:
         result = json.loads(response.read().decode("utf-8"))
 
     challenge = result.get("challenge")
@@ -121,13 +147,13 @@ def send_reading(reading):
             method="POST",
         )
 
-        with urllib.request.urlopen(request, timeout=3) as response:
+        with URL_OPENER.open(request, timeout=3) as response:
             result = json.loads(response.read().decode("utf-8"))
             print(
                 json.dumps({
                     "event": "telemetry_sent",
                     "device_id": device_id,
-                    "http_status": response.status,
+                    "http_stats": response.status,
                     "response": result,
                 }),
                 flush=True,
