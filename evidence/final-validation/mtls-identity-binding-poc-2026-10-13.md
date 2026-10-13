@@ -1,7 +1,7 @@
 # mTLS Device Identity-Binding Proof of Concept
 
-**Date:** 2026-10-13  
-**Status:** Local proof of concept passed  
+**Date:** 2026-10-13
+**Status:** Local proof of concept passed
 **Environment:** Local Python HTTPS server, OpenSSL test CA, temporary test certificates
 
 ## Objective
