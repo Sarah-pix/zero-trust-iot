@@ -11,6 +11,11 @@ sys.path.insert(0, str(ROOT / "security"))
 import sensor_simulator
 
 
+DEVICE_ID = "iot-sensor-001"
+CERT_VAR = "RECEIVER_CLIENT_CERT_IOT_SENSOR_001"
+KEY_VAR = "RECEIVER_CLIENT_KEY_IOT_SENSOR_001"
+
+
 class SimulatorMTLSTests(unittest.TestCase):
     def test_default_mode_builds_standard_opener(self):
         with patch.object(sensor_simulator, "RECEIVER_MTLS", False):
@@ -19,27 +24,32 @@ class SimulatorMTLSTests(unittest.TestCase):
                 "build_opener",
                 return_value=sentinel.opener,
             ) as build_opener:
-                result = sensor_simulator.build_url_opener()
+                result = sensor_simulator.build_url_opener(DEVICE_ID)
 
         self.assertIs(result, sentinel.opener)
         build_opener.assert_called_once_with()
 
-    def test_mtls_without_certificate_paths_fails_closed(self):
+    def test_mtls_requires_device_id(self):
+        with patch.object(sensor_simulator, "RECEIVER_MTLS", True):
+            with self.assertRaisesRegex(RuntimeError, "requires a device_id"):
+                sensor_simulator.build_url_opener()
+
+    def test_mtls_without_device_certificate_paths_fails_closed(self):
         with patch.object(sensor_simulator, "RECEIVER_MTLS", True):
             with patch.dict(
                 os.environ,
                 {
                     "RECEIVER_CA_FILE": "",
-                    "RECEIVER_CLIENT_CERT": "",
-                    "RECEIVER_CLIENT_KEY": "",
+                    CERT_VAR: "",
+                    KEY_VAR: "",
                 },
             ):
                 with self.assertRaisesRegex(
                     RuntimeError, "mTLS requires RECEIVER_CA_FILE"
                 ):
-                    sensor_simulator.build_url_opener()
+                    sensor_simulator.build_url_opener(DEVICE_ID)
 
-    def test_mtls_builds_tls_opener_with_client_certificate(self):
+    def test_mtls_builds_tls_opener_with_device_certificate(self):
         context = Mock()
 
         with patch.object(sensor_simulator, "RECEIVER_MTLS", True):
@@ -47,8 +57,8 @@ class SimulatorMTLSTests(unittest.TestCase):
                 os.environ,
                 {
                     "RECEIVER_CA_FILE": "/tmp/test-ca.pem",
-                    "RECEIVER_CLIENT_CERT": "/tmp/test-client.pem",
-                    "RECEIVER_CLIENT_KEY": "/tmp/test-client-key.pem",
+                    CERT_VAR: "/tmp/test-client.pem",
+                    KEY_VAR: "/tmp/test-client-key.pem",
                 },
             ):
                 with patch.object(
@@ -66,7 +76,7 @@ class SimulatorMTLSTests(unittest.TestCase):
                             "build_opener",
                             return_value=sentinel.opener,
                         ) as build_opener:
-                            result = sensor_simulator.build_url_opener()
+                            result = sensor_simulator.build_url_opener(DEVICE_ID)
 
         create_context.assert_called_once_with(cafile="/tmp/test-ca.pem")
         self.assertEqual(

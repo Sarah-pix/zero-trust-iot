@@ -19,18 +19,26 @@ CHALLENGE_URL = f"{RECEIVER_BASE_URL.rstrip('/')}/challenge"
 RECEIVER_MTLS = os.environ.get("RECEIVER_MTLS", "false").lower() == "true"
 
 
-def build_url_opener():
+def build_url_opener(device_id=None):
     if not RECEIVER_MTLS:
         return urllib.request.build_opener()
 
+    if not device_id:
+        raise RuntimeError("mTLS opener requires a device_id")
+
+    suffix = "".join(
+        ch if ch.isalnum() else "_" for ch in device_id
+    ).upper()
+
     ca_file = os.environ.get("RECEIVER_CA_FILE")
-    client_cert = os.environ.get("RECEIVER_CLIENT_CERT")
-    client_key = os.environ.get("RECEIVER_CLIENT_KEY")
+    cert_var = f"RECEIVER_CLIENT_CERT_{suffix}"
+    key_var = f"RECEIVER_CLIENT_KEY_{suffix}"
+    client_cert = os.environ.get(cert_var)
+    client_key = os.environ.get(key_var)
 
     if not all((ca_file, client_cert, client_key)):
         raise RuntimeError(
-            "mTLS requires RECEIVER_CA_FILE, RECEIVER_CLIENT_CERT, "
-            "and RECEIVER_CLIENT_KEY"
+            f"mTLS requires RECEIVER_CA_FILE, {cert_var}, and {key_var}"
         )
 
     context = ssl.create_default_context(cafile=ca_file)
@@ -42,7 +50,6 @@ def build_url_opener():
     )
 
 
-URL_OPENER = build_url_opener()
 # Keep the device list aligned with the device registry.
 DEVICES = [
     {
@@ -58,6 +65,12 @@ DEVICES = [
         "battery_range": (50, 100),
     },
 ]
+
+
+URL_OPENERS = {
+    device["device_id"]: build_url_opener(device["device_id"])
+    for device in DEVICES
+}
 
 
 def generate_reading(device):
@@ -103,7 +116,7 @@ def get_challenge(device_id):
         method="GET",
     )
 
-    with URL_OPENER.open(request, timeout=3) as response:
+    with URL_OPENERS[device_id].open(request, timeout=3) as response:
         result = json.loads(response.read().decode("utf-8"))
 
     challenge = result.get("challenge")
@@ -147,7 +160,7 @@ def send_reading(reading):
             method="POST",
         )
 
-        with URL_OPENER.open(request, timeout=3) as response:
+        with URL_OPENERS[device_id].open(request, timeout=3) as response:
             result = json.loads(response.read().decode("utf-8"))
             print(
                 json.dumps({
