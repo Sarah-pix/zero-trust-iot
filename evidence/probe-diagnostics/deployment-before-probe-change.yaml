@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"zero-trust-event-receiver","namespace":"seg-iot"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"zero-trust-event-receiver"}},"template":{"metadata":{"labels":{"app":"zero-trust-event-receiver"}},"spec":{"automountServiceAccountToken":true,"containers":[{"env":[{"name":"EVENT_TOKEN","valueFrom":{"secretKeyRef":{"key":"EVENT_TOKEN","name":"zero-trust-event-token"}}}],"image":"docker.io/library/zero-trust-event-receiver:1.0","imagePullPolicy":"Never","livenessProbe":{"httpGet":{"path":"/health","port":8083},"initialDelaySeconds":5,"periodSeconds":20},"name":"event-receiver","ports":[{"containerPort":8083,"name":"http"}],"readinessProbe":{"httpGet":{"path":"/health","port":8083},"initialDelaySeconds":3,"periodSeconds":10},"resources":{"limits":{"cpu":"150m","memory":"192Mi"},"requests":{"cpu":"25m","memory":"96Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsNonRoot":true,"runAsUser":10001}}],"serviceAccountName":"quarantine-controller"}}}}
+  creationTimestamp: "2026-10-10T15:28:27Z"
+  generation: 1
+  name: zero-trust-event-receiver
+  namespace: seg-iot
+  resourceVersion: "69301"
+  uid: 6e9ee76b-d512-4cd7-8ab4-565fa7816bed
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: zero-trust-event-receiver
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: zero-trust-event-receiver
+    spec:
+      automountServiceAccountToken: true
+      containers:
+      - env:
+        - name: EVENT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: EVENT_TOKEN
+              name: zero-trust-event-token
+        image: docker.io/library/zero-trust-event-receiver:1.0
+        imagePullPolicy: Never
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8083
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 20
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: event-receiver
+        ports:
+        - containerPort: 8083
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8083
+            scheme: HTTP
+          initialDelaySeconds: 3
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: 150m
+            memory: 192Mi
+          requests:
+            cpu: 25m
+            memory: 96Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          runAsUser: 10001
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: quarantine-controller
+      serviceAccountName: quarantine-controller
+      terminationGracePeriodSeconds: 30
+status:
+  availableReplicas: 1
+  conditions:
+  - lastTransitionTime: "2026-10-10T15:28:27Z"
+    lastUpdateTime: "2026-10-10T15:29:12Z"
+    message: ReplicaSet "zero-trust-event-receiver-98756bd84" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  - lastTransitionTime: "2026-10-12T16:31:57Z"
+    lastUpdateTime: "2026-10-12T16:31:57Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  observedGeneration: 1
+  readyReplicas: 1
+  replicas: 1
+  terminatingReplicas: 0
+  updatedReplicas: 1
