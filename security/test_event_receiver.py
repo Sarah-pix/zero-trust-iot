@@ -168,3 +168,24 @@ class EventReceiverAuthenticationTests(unittest.TestCase):
         # An authenticated request proceeds to event validation.
         self.assertEqual(status, 400)
         self.assertNotIn(b"unauthorized", body)
+
+
+class EventReceiverDisconnectTests(unittest.TestCase):
+    def test_send_json_handles_broken_pipe(self):
+        from unittest.mock import Mock
+        import event_receiver
+
+        handler = object.__new__(event_receiver.EventHandler)
+        handler.send_response = Mock()
+        handler.send_header = Mock()
+        handler.end_headers = Mock()
+        handler.wfile = Mock()
+        handler.wfile.write.side_effect = BrokenPipeError(
+            "client disconnected"
+        )
+
+        result = handler.send_json(200, {"status": "ok"})
+
+        self.assertFalse(result)
+        handler.send_response.assert_called_once_with(200)
+        handler.end_headers.assert_called_once()
