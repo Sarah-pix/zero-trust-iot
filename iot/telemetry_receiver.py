@@ -1,5 +1,7 @@
 
 import json
+import os
+import ssl
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -14,6 +16,7 @@ if str(SECURITY_DIR) not in sys.path:
     sys.path.insert(0, str(SECURITY_DIR))
 
 from device_auth_service import DeviceAuthService
+from certificate_identity import certificate_matches_device
 
 HOST = "0.0.0.0"
 PORT = 8080
@@ -68,6 +71,17 @@ def evaluate_security(reading):
 class TelemetryHandler(BaseHTTPRequestHandler):
     """Authenticate and validate IoT telemetry readings."""
 
+    def _certificate_matches(self, device_id):
+        if os.environ.get("MTLS_REQUIRED", "false").lower() != "true":
+            return True
+        try:
+            peer_cert = self.connection.getpeercert()
+            return certificate_matches_device(
+                peer_cert, device_id, AUTH_SERVICE.registry
+            )
+        except Exception:
+            return False
+
     def do_GET(self):
         parsed = urlparse(self.path)
 
@@ -82,6 +96,9 @@ class TelemetryHandler(BaseHTTPRequestHandler):
             return
 
         device_id = device_ids[0]
+        if not self._certificate_matches(device_id):
+            self.send_error(403, "Certificate/device identity mismatch")
+            return
 
         try:
             challenge = AUTH_SERVICE.issue_challenge(device_id)
@@ -138,6 +155,9 @@ class TelemetryHandler(BaseHTTPRequestHandler):
                 return
 
             device_id = reading.get("device_id")
+            if not self._certificate_matches(device_id):
+                self.send_error(403, "Certificate/device identity mismatch")
+                return
             challenge = self.headers.get("X-Device-Challenge")
             signature = self.headers.get("X-Device-Signature")
 
@@ -227,6 +247,19 @@ class TelemetryHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = HTTPServer((HOST, PORT), TelemetryHandler)
+    if os.environ.get("MTLS_REQUIRED", "false").lower() == "true":
+        cert_file = os.environ.get("MTLS_SERVER_CERT")
+        key_file = os.environ.get("MTLS_SERVER_KEY")
+        ca_file = os.environ.get("MTLS_CLIENT_CA")
+        if not all((cert_file, key_file, ca_file)):
+            server.server_close()
+            raise RuntimeError("mTLS requires server cert, key, and client CA paths")
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.load_cert_chain(cert_file, key_file)
+        context.load_verify_locations(cafile=ca_file)
+        context.verify_mode = ssl.CERT_REQUIRED
+        server.socket = context.wrap_socket(server.socket, server_side=True)
 
     print(
         f"Telemetry receiver listening on {HOST}:{PORT}",

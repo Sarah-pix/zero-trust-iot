@@ -23,14 +23,31 @@ spec:
           type: RuntimeDefault
       containers:
         - name: simulator
-          image: docker.io/library/zero-trust-iot-simulator:1.1
+          image: docker.io/library/zero-trust-iot-simulator:1.2
           imagePullPolicy: Never
           env:
             - name: DEVICE_SECRETS_DIR
               value: /run/device-secrets
+            - name: RECEIVER_BASE_URL
+              value: https://telemetry-receiver.seg-app.svc.cluster.local:8080
+            - name: RECEIVER_MTLS
+              value: "true"
+            - name: RECEIVER_CA_FILE
+              value: /run/simulator-mtls/ca.crt
+            - name: RECEIVER_CLIENT_CERT_IOT_SENSOR_001
+              value: /run/simulator-mtls/iot-sensor-001.crt
+            - name: RECEIVER_CLIENT_KEY_IOT_SENSOR_001
+              value: /run/simulator-mtls/iot-sensor-001.key
+            - name: RECEIVER_CLIENT_CERT_QUARANTINE_TEST_01
+              value: /run/simulator-mtls/quarantine-test-01.crt
+            - name: RECEIVER_CLIENT_KEY_QUARANTINE_TEST_01
+              value: /run/simulator-mtls/quarantine-test-01.key
           volumeMounts:
             - name: device-credentials
               mountPath: /run/device-secrets
+              readOnly: true
+            - name: simulator-mtls
+              mountPath: /run/simulator-mtls
               readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
@@ -50,3 +67,18 @@ spec:
           secret:
             secretName: device-credentials
             defaultMode: 0440
+        - name: simulator-mtls
+          secret:
+            secretName: simulator-mtls-clients
+            defaultMode: 0440
+            items:
+              - key: ca.crt
+                path: ca.crt
+              - key: iot-sensor-001.crt
+                path: iot-sensor-001.crt
+              - key: iot-sensor-001.key
+                path: iot-sensor-001.key
+              - key: quarantine-test-01.crt
+                path: quarantine-test-01.crt
+              - key: quarantine-test-01.key
+                path: quarantine-test-01.key

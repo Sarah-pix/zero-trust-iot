@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: telemetry-receiver
-          image: zero-trust-telemetry:1.2
+          image: zero-trust-telemetry:1.3
           imagePullPolicy: Never
           ports:
             - containerPort: 8080
@@ -32,9 +32,20 @@ spec:
               value: /run/device-secrets
             - name: DEVICE_REGISTRY_PATH
               value: /app/security/device_registry.json
+            - name: MTLS_REQUIRED
+              value: "true"
+            - name: MTLS_SERVER_CERT
+              value: /run/receiver-mtls/server.crt
+            - name: MTLS_SERVER_KEY
+              value: /run/receiver-mtls/server.key
+            - name: MTLS_CLIENT_CA
+              value: /run/receiver-mtls/ca.crt
           volumeMounts:
             - name: device-credentials
               mountPath: /run/device-secrets
+              readOnly: true
+            - name: receiver-mtls
+              mountPath: /run/receiver-mtls
               readOnly: true
           securityContext:
             runAsNonRoot: true
@@ -48,6 +59,17 @@ spec:
           secret:
             secretName: device-credentials
             defaultMode: 0440
+        - name: receiver-mtls
+          secret:
+            secretName: receiver-mtls-server
+            defaultMode: 0440
+            items:
+              - key: server.crt
+                path: server.crt
+              - key: server.key
+                path: server.key
+              - key: ca.crt
+                path: ca.crt
 ---
 apiVersion: v1
 kind: Service
@@ -58,7 +80,7 @@ spec:
   selector:
     app: telemetry-receiver
   ports:
-    - name: http
+    - name: https
       port: 8080
       targetPort: 8080
   type: ClusterIP

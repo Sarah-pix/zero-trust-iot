@@ -32,3 +32,6 @@ __pycache__/
 # Dashboard runtime data
 monitoring/dashboard/*.db
 monitoring/dashboard/*.db-journal
+
+# Local mTLS test certificates and private keys
+/local-mtls/

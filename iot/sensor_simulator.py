@@ -1,7 +1,7 @@
-
 import json
 import os
 import random
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -16,6 +16,39 @@ RECEIVER_BASE_URL = os.environ.get(
 )
 RECEIVER_URL = f"{RECEIVER_BASE_URL.rstrip('/')}/telemetry"
 CHALLENGE_URL = f"{RECEIVER_BASE_URL.rstrip('/')}/challenge"
+RECEIVER_MTLS = os.environ.get("RECEIVER_MTLS", "false").lower() == "true"
+
+
+def build_url_opener(device_id=None):
+    if not RECEIVER_MTLS:
+        return urllib.request.build_opener()
+
+    if not device_id:
+        raise RuntimeError("mTLS opener requires a device_id")
+
+    suffix = "".join(
+        ch if ch.isalnum() else "_" for ch in device_id
+    ).upper()
+
+    ca_file = os.environ.get("RECEIVER_CA_FILE")
+    cert_var = f"RECEIVER_CLIENT_CERT_{suffix}"
+    key_var = f"RECEIVER_CLIENT_KEY_{suffix}"
+    client_cert = os.environ.get(cert_var)
+    client_key = os.environ.get(key_var)
+
+    if not all((ca_file, client_cert, client_key)):
+        raise RuntimeError(
+            f"mTLS requires RECEIVER_CA_FILE, {cert_var}, and {key_var}"
+        )
+
+    context = ssl.create_default_context(cafile=ca_file)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.load_cert_chain(certfile=client_cert, keyfile=client_key)
+
+    return urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=context)
+    )
+
 
 # Keep the device list aligned with the device registry.
 DEVICES = [
@@ -32,6 +65,12 @@ DEVICES = [
         "battery_range": (50, 100),
     },
 ]
+
+
+URL_OPENERS = {
+    device["device_id"]: build_url_opener(device["device_id"])
+    for device in DEVICES
+}
 
 
 def generate_reading(device):
@@ -77,7 +116,7 @@ def get_challenge(device_id):
         method="GET",
     )
 
-    with urllib.request.urlopen(request, timeout=3) as response:
+    with URL_OPENERS[device_id].open(request, timeout=3) as response:
         result = json.loads(response.read().decode("utf-8"))
 
     challenge = result.get("challenge")
@@ -121,13 +160,13 @@ def send_reading(reading):
             method="POST",
         )
 
-        with urllib.request.urlopen(request, timeout=3) as response:
+        with URL_OPENERS[device_id].open(request, timeout=3) as response:
             result = json.loads(response.read().decode("utf-8"))
             print(
                 json.dumps({
                     "event": "telemetry_sent",
                     "device_id": device_id,
-                    "http_status": response.status,
+                    "http_stats": response.status,
                     "response": result,
                 }),
                 flush=True,

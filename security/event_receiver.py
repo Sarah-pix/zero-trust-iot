@@ -124,11 +124,22 @@ class EventHandler(BaseHTTPRequestHandler):
 
     def send_json(self, status, body):
         payload = json.dumps(body).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(payload)))
-        self.end_headers()
-        self.wfile.write(payload)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return True
+        except (
+            BrokenPipeError,
+            ConnectionResetError,
+            ConnectionAbortedError,
+        ):
+            logging.debug(
+                "Client disconnected before HTTP response completed"
+            )
+            return False
 
     def do_GET(self):
         if self.path == "/health":
