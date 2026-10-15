@@ -1,4 +1,3 @@
-
 {
   "iot-test-01": {
     "namespace": "seg-iot",
@@ -19,6 +18,13 @@
     "workload": "quarantine-test",
     "selector": {
       "app": "quarantine-test"
+    }
+  },
+  "esp32-sensor-001": {
+    "namespace": "seg-iot",
+    "workload": "esp32-sensor-001",
+    "selector": {
+      "app": "esp32-sensor-001"
     }
   }
 }
