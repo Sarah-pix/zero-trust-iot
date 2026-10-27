@@ -1,0 +1,409 @@
+saniya@LAPTOP-3NB66DEL:~/zero-trust-iot$ cd ~/zero-trust-iot
+cat monitoring/dashboard/index.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Zero Trust SOC | Security Operations</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#25344a;--text:#e8effa;--muted:#8fa2bb;--cyan:#4dd9e8;--blue:#6597ff;--green:#44d7a0;--amber:#ffca70;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142642 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:var(--text);background:#1a2940;border:1px solid var(--line);border-radius:8px;padding:9px 12px}button:hover{border-color:var(--cyan)}input,select{background:#0b1422;color:var(--text);border:1px solid var(--line);padding:9px;border-radius:8px;max-width:100%}a{color:var(--cyan)}.shell{max-width:1600px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}.brand{display:flex;gap:13px;align-items:center}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#133648;color:var(--cyan);font-size:23px;border:1px solid #236075}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:800}.brand h1{font-size:22px;line-height:1.2;margin:3px 0}.muted,.note{color:var(--muted)}.muted{font-size:12px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:30px;padding:7px 11px;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}.dot.bad{background:var(--red)}.safety{margin:18px 0;background:#122c2a;border:1px solid #24554d;border-radius:10px;padding:11px 14px;color:#a9f1d6;font-size:12px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 12px}.section-head h2{font-size:15px;margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.metric,.panel{background:linear-gradient(145deg,#121d2d,#0e1725);border:1px solid var(--line);border-radius:13px;min-width:0}.metric{padding:17px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;right:-22px;top:-28px;width:90px;height:90px;border-radius:50%;background:#4dd9e80c}.metric .label{font-size:12px;color:var(--muted)}.metric .value{font-size:30px;font-weight:750;letter-spacing:-1px;margin:9px 0 2px}.metric .sub{font-size:11px;color:var(--muted)}.accent{color:var(--cyan)}.green{color:var(--green)}.yellow{color:var(--amber)}.red{color:var(--red)}.layout2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.layout3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.panel{padding:17px}.panel h3{font-size:13px;margin:0 0 4px}.panel .desc{font-size:11px;color:var(--muted);margin:0 0 14px}.chart{width:100%;height:205px;display:block}.chart-small{height:170px}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:7px}.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--cyan);margin-right:6px}.legend .lg2:before{background:var(--blue)}.legend .lg3:before{background:var(--amber)}.segmap{width:100%;height:auto;display:block;min-height:220px}.segmap .node{fill:#13263a;stroke:#31506c;stroke-width:1.3}.segmap .ntext{fill:#e8effa;font-size:12px;font-weight:650}.segmap .subtext{fill:#8fa2bb;font-size:10px}.segmap .path{stroke:#4dd9e8;stroke-width:2;fill:none;stroke-dasharray:5 4}.segmap .blocked{stroke:#ff7185;stroke-width:1.5;fill:none;stroke-dasharray:3 5}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:13px}.tools input{flex:1;min-width:160px}.tools select{min-width:120px}.table-wrap{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th{text-align:left;color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.6px;background:#0b1422}td,th{padding:11px 10px;border-bottom:1px solid #202e41}tbody tr:hover{background:#172439}tbody tr{cursor:pointer}.pill{display:inline-flex;border-radius:30px;padding:3px 8px;font-size:10px;font-weight:750;letter-spacing:.3px;background:#253248;color:#c4d3e8}.pill.low,.pill.allow,.pill.accept{background:#12372f;color:#73e9bd}.pill.medium,.pill.restrict{background:#44351e;color:#ffd58d}.pill.high,.pill.deny,.pill.alert,.pill.quarantine{background:#482331;color:#ff9cad}.pill.info{background:#17374a;color:#83e9f2}.empty{color:var(--muted);padding:20px;text-align:center}.barline{display:flex;align-items:center;gap:10px;margin:13px 0;font-size:12px}.barline .name{width:74px;color:var(--muted)}.barline .track{height:8px;flex:1;background:#202d40;border-radius:8px;overflow:hidden}.barline .fill{height:100%;border-radius:8px;background:var(--cyan)}.barline .num{width:25px;text-align:right}.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:24px;padding:16px 0;border-top:1px solid var(--line)}.error{display:none;background:#3b1b28;border:1px solid #713244;color:#ffb2c0;padding:12px;border-radius:9px;margin:14px 0}.error.show{display:block}.small{font-size:11px}.hidden{display:none!important}dialog{background:#101b2a;color:var(--text);border:1px solid #36516d;border-radius:13px;width:min(650px,calc(100% - 28px));max-height:85vh;overflow:auto}dialog::backdrop{background:#020610cc}.detail-grid{display:grid;grid-template-columns:150px 1fr;gap:8px;font-size:12px}.detail-grid div{padding:7px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.detail-grid div:nth-child(odd){color:var(--muted)}.close-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+@media(max-width:1000px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.layout3{grid-template-columns:1fr 1fr}.layout2{grid-template-columns:1fr}}@media(max-width:600px){.shell{padding:13px}.metrics{gap:8px}.metric{padding:12px}.metric .value{font-size:25px}.layout3{grid-template-columns:1fr}.brand h1{font-size:18px}.top-actions{width:100%}.top-actions button{flex:1}}
+</style>
+
+<style>
+#policy-body td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
+}
+#policy-body td:last-child {
+  min-width: 280px;
+  max-width: 520px;
+}
+</style>
+
+
+<style id="policy-table-polish">
+#policy-body td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  vertical-align: top;
+  padding: 14px 12px !important;
+  line-height: 1.6;
+  font-size: 12px;
+}
+#policy-body td:nth-child(1) {
+  min-width: 100px;
+  color: #a9cfff;
+  font-weight: 600;
+}
+#policy-body td:nth-child(2) {
+  min-width: 165px;
+  font-weight: 600;
+}
+#policy-body td:nth-child(3) {
+  min-width: 220px;
+  max-width: 300px;
+  color: #c6d5e8;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+#policy-body td:nth-child(4) {
+  min-width: 105px;
+}
+#policy-body td:nth-child(5) {
+  min-width: 280px;
+  max-width: 460px;
+  color: #c6d5e8;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+#policy-body tr:hover {
+  background: rgba(65, 190, 220, 0.07);
+}
+#policy-body tr td {
+  border-bottom: 1px solid rgba(130, 165, 200, 0.16);
+}
+</style>
+
+</head>
+<body>
+<main class="shell">
+<header class="top">
+ <div class="brand"><div class="logo">⬡</div><div><div class="eyebrow">Security operations center</div><h1>ZERO TRUST <span class="accent">COMMAND</span></h1><div class="muted">Private 5G · IoT · Continuous risk monitoring</div></div></div>
+ <div class="top-actions"><span class="status"><i class="dot" id="health-dot"></i><span id="health-label">Connecting to API…</span></span><span class="status"><i class="dot"></i>READ-ONLY ENFORCEMENT</span><button id="refresh-btn">↻ Refresh</button><button id="export-btn">↓ Export CSV</button></div>
+</header>
+<div class="safety">⬡ <b>SAFE MODE ACTIVE</b> · Dashboard reads backend snapshots only. Identity is a demonstration assumption in the current policy evaluator. Quarantine decisions are simulated; this dashboard does not modify Kubernetes.</div>
+<div id="error" class="error"></div>
+<div class="section-head"><div><h2>Security overview</h2><p>Live values derived from the most recent backend snapshot</p></div><div class="muted">Updated <span id="updated-at">—</span> · auto-refresh every 5 seconds</div></div>
+<section class="metrics">
+ <article class="metric"><div class="label">Observed devices</div><div class="value accent" id="m-devices">—</div><div class="sub">Distinct devices in telemetry window</div></article>
+ <article class="metric"><div class="label">Latest high-risk devices</div><div class="value red" id="m-high">—</div><div class="sub">Based on latest assessment per device</div></article>
+ <article class="metric"><div class="label">Assessments today</div><div class="value" id="m-events">—</div><div class="sub">Persistent assessment history</div></article>
+ <article class="metric"><div class="label">Access restrictions</div><div class="value yellow" id="m-blocks">—</div><div class="sub">Latest DENY / RESTRICT decisions</div></article>
+</section>
+<div class="section-head"><div><h2>Risk intelligence</h2><p>Trends use available assessment history; unavailable values remain unknown</p></div></div>
+<section class="layout2">
+ <article class="panel"><h3>Risk score timeline</h3><p class="desc">Most recent assessments · score from 0 to 100</p><canvas id="risk-chart" class="chart" aria-label="Risk score timeline"></canvas><div class="legend"><span>Risk score</span><span class="lg2">High-risk threshold: 40</span></div></article>
+ <article class="panel"><h3>Risk classification</h3><p class="desc">Latest assessment for each known device</p><div id="risk-bars"></div><div class="legend"><span>LOW</span><span class="lg2">MEDIUM</span><span class="lg3">HIGH</span></div></article>
+</section>
+<div class="section-head"><div><h2>Device trust history</h2><p>Historical assessment scores only · identity verification is evaluated separately</p></div><span class="pill info">HISTORY</span></div>
+<section class="panel">
+ <div class="tools"><label for="trust-device" class="muted">Device</label><select id="trust-device" aria-label="Select device for trust history"></select><span class="muted" id="trust-summary">Waiting for assessment history</span></div>
+ <canvas id="trust-history-chart" class="chart" aria-label="Selected device historical risk scores"></canvas>
+ <div id="trust-transitions"><div class="empty">Waiting for assessment history…</div></div>
+ <p class="muted">Scores are the backend's risk assessments, not cryptographic identity scores. The history is limited to records returned by the API.</p>
+</section>
+<div class="section-head"><div><h2>Network microsegmentation</h2><p>Intended architecture overview · not a live packet-flow visualization</p></div><span class="pill info">POLICY VIEW</span></div>
+<section class="panel">
+ <svg class="segmap" viewBox="0 0 900 260" role="img" aria-label="Intended network path from IoT to app to API and database, with a separate administration segment">
+ <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#4dd9e8"/></marker></defs>
+ <path class="path" marker-end="url(#arrow)" d="M145 75 H220"/><path class="path" marker-end="url(#arrow)" d="M350 75 H425"/><path class="path" marker-end="url(#arrow)" d="M555 75 H630"/><path class="path" marker-end="url(#arrow)" d="M145 190 H220"/><path class="blocked" d="M285 112 V153"/><path class="blocked" d="M276 137 l18 18 M294 137 l-18 18"/>
+ <rect class="node" x="15" y="40" width="130" height="72" rx="10"/><text class="ntext" x="80" y="67" text-anchor="middle">IoT devices</text><text class="subtext" x="80" y="87" text-anchor="middle">seg-iot</text>
+ <rect class="node" x="220" y="40" width="130" height="72" rx="10"/><text class="ntext" x="285" y="67" text-anchor="middle">Application</text><text class="subtext" x="285" y="87" text-anchor="middle">seg-app</text>
+ <rect class="node" x="425" y="40" width="130" height="72" rx="10"/><text class="ntext" x="490" y="67" text-anchor="middle">API services</text><text class="subtext" x="490" y="87" text-anchor="middle">seg-api</text>
+ <rect class="node" x="630" y="40" width="130" height="72" rx="10"/><text class="ntext" x="695" y="67" text-anchor="middle">Database</text><text class="subtext" x="695" y="87" text-anchor="middle">seg-db</text>
+ <rect class="node" x="15" y="155" width="130" height="65" rx="10"/><text class="ntext" x="80" y="181" text-anchor="middle">Administration</text><text class="subtext" x="80" y="200" text-anchor="middle">seg-admin</text>
+ <rect class="node" x="220" y="155" width="130" height="65" rx="10"/><text class="ntext" x="285" y="181" text-anchor="middle">Security monitor</text><text class="subtext" x="285" y="200" text-anchor="middle">seg-security</text>
+ <rect class="node" x="425" y="155" width="130" height="65" rx="10"/><text class="ntext" x="490" y="181" text-anchor="middle">Web frontend</text><text class="subtext" x="490" y="200" text-anchor="middle">seg-web</text>
+ <rect class="node" x="630" y="155" width="130" height="65" rx="10"/><text class="ntext" x="695" y="181" text-anchor="middle">5G UE</text><text class="subtext" x="695" y="200" text-anchor="middle">seg-5g-ue</text>
+ <text class="subtext" x="780" y="248">Illustrative topology</text>
+ </svg>
+ <div class="muted">Arrows show intended application paths only. Confirmed allow/deny results must come from NetworkPolicy inspection and connectivity tests; the diagram does not claim every displayed link is currently allowed.</div>
+</section>
+<div class="section-head"><div><h2>Device inventory</h2><p>Click any row to inspect its latest available telemetry and assessment</p></div><span class="pill" id="device-count">0 devices</span></div>
+<section class="panel">
+ <div class="tools"><input id="device-search" placeholder="Search device ID…" aria-label="Search devices"><select id="device-risk" aria-label="Filter risk"><option value="">All risk levels</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option></select><button id="clear-device-filter">Clear filters</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Device</th><th>Temperature</th><th>Humidity</th><th>Battery</th><th>Risk</th><th>Score</th><th>Telemetry action</th><th>Last reading</th></tr></thead><tbody id="device-body"><tr><td colspan="8" class="empty">Loading telemetry…</td></tr></tbody></table></div>
+</section>
+<div class="section-head"><div><h2>Identity verification status</h2><p>Current prototype limitation · device identity is not verified by the demonstration evaluator</p></div><span class="pill warn">DEMO ONLY</span></div>
+<section class="panel"><div class="metrics"><article class="metric"><span class="muted">Identity source</span><strong>Demonstration assumption</strong><small>No independent identity proof</small></article><article class="metric"><span class="muted">Cryptographic verification</span><strong>Not established here</strong><small>No claim of verified identity</small></article><article class="metric"><span class="muted">Enforcement mode</span><strong>READ_ONLY</strong><small>Kubernetes policies unchanged</small></article></div><p class="muted">Next step: connect the device identity verifier to this status using actual verification results. Risk scores and telemetry alone do not prove device identity.</p></section>
+<div class="section-head"><div><h2>Zero Trust access decisions</h2><p>Current policy evaluator output · identity status is not independently authenticated here</p></div></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Device</th><th>Identity status</th><th>Segment</th><th>Risk score</th><th>Decision</th><th>Reason</th><th>Mode</th></tr></thead><tbody id="decision-body"><tr><td colspan="6" class="empty">Loading decisions…</td></tr></tbody></table></div></section>
+<div class="section-head"><div><h2>Live security alerts</h2><p>Alerts derived from actual assessments and receiver-delivery status</p></div><span class="pill info" id="alert-count">0 alerts</span></div>
+<section class="panel">
+
+<div class="section-head">
+ <div>
+  <h2>Configured Kubernetes NetworkPolicies</h2>
+  <p>Policies retrieved from the Kubernetes API · refreshed automatically</p>
+ </div>
+ <span class="pill info" id="policy-count">Loading policies</span>
+</div>
+<section class="panel">
+ <div id="policy-status" class="muted">Loading NetworkPolicies…</div>
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Namespace</th>
+     <th>Policy</th>
+     <th>Pod selector</th>
+     <th>Direction</th>
+     <th>Rules</th>
+    </tr>
+   </thead>
+   <tbody id="policy-body">
+    <tr><td colspan="5" class="empty">Loading policies…</td></tr>
+   </tbody>
+  </table>
+ </div>
+ <p class="muted">This table shows configured policy rules, not proof of successful traffic enforcement. Validate enforcement separately with connectivity tests.</p>
+</section>
+ <div id="live-alerts" aria-live="polite"><div class="empty">Waiting for live assessment data…</div></div>
+ <p class="muted">Alerts are informational. Receiver failures are not proof of an attack. Quarantine remains simulated in READ_ONLY mode.</p>
+</section>
+<div class="section-head"><div><h2>Security event explorer</h2><p>Persistent assessment history · select an event for details</p></div><span class="pill info" id="history-count">0 retained events</span></div>
+<section class="panel">
+ <div class="tools"><input id="event-search" placeholder="Search device or reason…" aria-label="Search events"><select id="event-risk" aria-label="Filter event risk"><option value="">All risks</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option></select><select id="event-action" aria-label="Filter action"><option value="">All actions</option><option>ACCEPT</option><option>ALERT</option></select></div>
+ <div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Device</th><th>Risk</th><th>Score</th><th>Action</th><th>Receiver decision</th><th>Delivery</th></tr></thead><tbody id="event-body"><tr><td colspan="7" class="empty">Loading history…</td></tr></tbody></table></div>
+</section>
+<footer class="foot"><span>Zero Trust IoT Prototype · Local SOC interface</span><span id="source-label">Waiting for backend…</span><span id="refresh-state">Initializing</span></footer>
+</main>
+<dialog id="details"><div class="close-row"><h3 id="detail-title">Record details</h3><button id="close-details">Close ✕</button></div><div id="detail-content" class="detail-grid"></div></dialog>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+let snapshot = null, lastSuccess = null, busy = false;
+const fmt = (v, digits=1) => typeof v === 'number' && Number.isFinite(v) ? v.toFixed(digits) : '—';
+const date = v => { if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString(); };
+const today = () => new Date().toISOString().slice(0,10);
+const arr = v => Array.isArray(v) ? v : [];
+function pill(value){const s=String(value??'UNKNOWN');let c='info';if(['LOW','ALLOW','ACCEPT','NO_QUARANTINE'].includes(s))c='low';if(['MEDIUM','RESTRICT'].includes(s))c='medium';if(['HIGH','DENY','ALERT','WOULD_QUARANTINE'].includes(s))c='high';return `<span class="pill ${c}">${esc(s)}</span>`;}
+function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cell(v){return `<td>${v??'—'}</td>`;}
+function empty(id,n,msg){$(id).innerHTML=`<tr><td colspan="${n}" class="empty">${esc(msg)}</td></tr>`;}
+function latestDevices(data){
+ const readings=arr(data.telemetry), assessments=arr(data.latest_device_assessments);
+ const map=new Map();
+ for(const a of assessments)map.set(a.device_id,a);
+ const out=new Map();
+ for(const r of readings){const old=out.get(r.device_id);if(!old||String(r.timestamp||r.received_at||'')>=String(old.timestamp||old.received_at||''))out.set(r.device_id,r);}
+ for(const [id,a] of map){if(!out.has(id))out.set(id,{device_id:id,assessment:a});else out.get(id).assessment=a;}
+ return [...out.values()].map(r=>({...r,assessment:r.assessment||map.get(r.device_id)||null}));
+}
+function riskOf(d){return d.assessment?.risk_level||d.risk_level||'UNKNOWN';}
+function scoreOf(d){const v=d.assessment?.risk_score??d.risk_score;return typeof v==='number'&&Number.isFinite(v)?v:null;}
+function drawLine(canvasId,points,maxY=100){
+ const canvas=$(canvasId),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
+ const w=Math.max(280,rect.width),h=205;canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+ const left=34,right=12,top=15,bottom=27,cw=w-left-right,ch=h-top-bottom;
+ ctx.font='10px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
+ for(let i=0;i<=4;i++){const y=top+ch*i/4;ctx.strokeStyle='#26364a';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle='#8fa2bb';ctx.fillText(String(Math.round(maxY*(1-i/4))),left-7,y);}
+ const values=points.slice(-30).map(p=>typeof p.risk_score==='number'?Math.max(0,Math.min(maxY,p.risk_score)):null);
+ if(!values.length||values.every(v=>v===null)){ctx.textAlign='center';ctx.fillStyle='#8fa2bb';ctx.fillText('No risk scores available',w/2,h/2);return;}
+ const usable=Math.max(1,values.length-1),coords=values.map((v,i)=>v===null?null:[left+i/usable*cw,top+(1-v/maxY)*ch]);
+ ctx.strokeStyle='#6597ff';ctx.lineWidth=2;ctx.beginPath();let open=false;
+ coords.forEach(p=>{if(!p){open=false;return;}if(!open){ctx.moveTo(...p);open=true;}else ctx.lineTo(...p);});ctx.stroke();
+ coords.forEach(p=>{if(p){ctx.fillStyle='#4dd9e8';ctx.beginPath();ctx.arc(p[0],p[1],3,0,Math.PI*2);ctx.fill();}});
+ ctx.textAlign='center';ctx.fillStyle='#8fa2bb';ctx.fillText('Older',left,h-9);ctx.fillText('Latest',w-right,h-9);
+}
+
+function renderTrustHistory(data){
+ const all=arr(data.persistent_assessments);
+ const deviceIds=[...new Set(all.map(e=>e.device_id).filter(Boolean))].sort();
+ const select=$('trust-device');
+ const previous=select.value;
+ select.replaceChildren();
+ for(const id of deviceIds){
+  const option=document.createElement('option');option.value=id;option.textContent=id;select.append(option);
+ }
+ if(deviceIds.includes(previous))select.value=previous;
+ else if(deviceIds.includes('quarantine-test-01'))select.value='quarantine-test-01';
+ const selected=select.value;
+ const records=all.filter(e=>e.device_id===selected).sort((a,b)=>String(a.timestamp||'').localeCompare(String(b.timestamp||'')));
+ $('trust-summary').textContent=`${records.length} assessments for ${selected||'no selected device'}`;
+ drawLine('trust-history-chart',records,100);
+ const transitions=[];
+ for(let i=1;i<records.length;i++){
+  const before=records[i-1],after=records[i];
+  if(before.risk_level!==after.risk_level){
+   transitions.push({from:before.risk_level,to:after.risk_level,time:after.timestamp,score:after.risk_score,reasons:after.reasons||[]});
+  }
+ }
+ const recent=transitions.slice(-8).reverse();
+ if(!selected||!records.length){
+  $('trust-transitions').innerHTML='<div class="empty">No historical assessments are available for this device.</div>';
+  return;
+ }
+ if(!recent.length){
+  $('trust-transitions').innerHTML='<div class="empty">No risk-level transitions found in the available history.</div>';
+  return;
+ }
+ $('trust-transitions').innerHTML='<h3 style="margin:16px 0 6px">Recent risk transitions</h3>'+recent.map(t=>
+  `<div style="padding:10px 4px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+   <span>${pill(t.from)} → ${pill(t.to)}</span>
+   <div style="flex:1"><b>Score: ${esc(t.score??'—')}</b><div class="muted">${esc(arr(t.reasons).join(', ')||'No reasons recorded')}</div><div class="muted">${esc(date(t.time))}</div></div>
+  </div>`).join('');
+}
+
+function renderRiskBars(devices){
+ const counts={LOW:0,MEDIUM:0,HIGH:0,UNKNOWN:0};devices.forEach(d=>counts[riskOf(d)]===undefined?counts.UNKNOWN++:counts[riskOf(d)]++);
+ const max=Math.max(1,...Object.values(counts));
+ $('risk-bars').innerHTML=Object.entries(counts).map(([name,n])=>`<div class="barline"><span class="name">${esc(name)}</span><div class="track"><div class="fill" style="width:${n/max*100}%;background:${name==='HIGH'?'var(--red)':name==='MEDIUM'?'var(--amber)':name==='LOW'?'var(--green)':'var(--blue)'}"></div></div><span class="num">${n}</span></div>`).join('');
+}
+function showDetails(title,obj){
+ $('detail-title').textContent=title;$('detail-content').replaceChildren();
+ const add=(k,v)=>{const a=document.createElement('div'),b=document.createElement('div');a.textContent=k;b.textContent=typeof v==='object'&&v!==null?JSON.stringify(v,null,2):String(v??'—');$('detail-content').append(a,b);};
+ for(const [k,v] of Object.entries(obj))add(k,v);
+ $('details').showModal();
+}
+function renderDevices(devices){
+ const query=$('device-search').value.toLowerCase(),filter=$('device-risk').value;
+ const rows=devices.filter(d=>(String(d.device_id).toLowerCase().includes(query))&&(!filter||riskOf(d)===filter));
+ $('device-count').textContent=`${devices.length} devices`;
+ if(!rows.length){empty('device-body',8,'No devices match these filters.');return;}
+ $('device-body').innerHTML=rows.slice().reverse().map((d,i)=>{
+ const a=d.assessment||{},score=scoreOf(d);
+ return `<tr data-device="${esc(d.device_id)}" data-index="${i}">${cell(`<b>${esc(d.device_id)}</b>`)}${cell(fmt(d.temperature_c)+' °C')}${cell(fmt(d.humidity_percent)+' %')}${cell(fmt(d.battery_percent,0)+' %')}${cell(pill(riskOf(d)))}${cell(score===null?'—':score)}${cell(pill(a.action||d.action||'UNKNOWN'))}${cell(esc(date(d.timestamp||d.received_at)))}</tr>`;
+ }).join('');
+ $('device-body').querySelectorAll('tr[data-device]').forEach(tr=>tr.addEventListener('click',()=>{
+ const d=rows.slice().reverse()[Number(tr.dataset.index)];showDetails('Device · '+d.device_id,d);
+ }));
+}
+function renderDecisions(data){
+ const rows=arr(data.zero_trust_decisions);
+ if(!rows.length){empty("decision-body",7,"No policy decisions available.");return;}
+ $("decision-body").innerHTML=rows.map(d=>`<tr data-json="${esc(JSON.stringify(d))}">${cell(esc(d.device_id))}${cell(pill(d.identity_verified===true?"VERIFIED":"UNVERIFIED"))}${cell(esc(d.requested_segment))}${cell(d.risk_score??"—")}${cell(pill(d.decision))}${cell(esc(arr(d.reasons).join(", ")||"—"))}${cell(pill(d.mode||"UNKNOWN"))}</tr>`).join("");
+ $("decision-body").querySelectorAll("tr").forEach((tr,i)=>tr.addEventListener("click",()=>showDetails("Access decision",rows[i])));
+}
+function renderLiveAlerts(data){
+ const alerts=[];
+ const latest=arr(data.latest_device_assessments);
+ const history=arr(data.persistent_assessments);
+ for(const e of latest){
+  if(e.risk_level==='HIGH'||e.action==='ALERT'){
+   alerts.push({level:'HIGH RISK',device:e.device_id,message:`Risk score ${e.risk_score??'unknown'} · ${arr(e.reasons).join(', ')||'No reason provided'}`,time:e.timestamp});
+  }
+ }
+ for(const e of history.slice(-30).reverse()){
+  const d=e.event_delivery||{};
+  if(d.forwarded===false&&d.reason==='receiver_unavailable'){
+   alerts.push({level:'DELIVERY FAILURE',device:e.device_id,message:'Security event receiver was unavailable for this assessment.',time:e.timestamp});
+  } else if(d.decision==='WOULD_QUARANTINE'&&d.dry_run===true){
+   alerts.push({level:'SIMULATED ACTION',device:e.device_id,message:'Policy would quarantine this device; no Kubernetes change was made.',time:e.timestamp});
+  }
+ }
+ const unique=new Map();
+ for(const a of alerts){
+  const key=[a.level,a.device,a.time,a.message].join('|');
+  if(!unique.has(key))unique.set(key,a);
+ }
+ const rows=[...unique.values()].slice(0,12);
+ $('alert-count').textContent=`${rows.length} alerts`;
+ if(!rows.length){
+  $('live-alerts').innerHTML='<div class="empty">No matching alerts in the available assessment window.</div>';
+  return;
+ }
+ $('live-alerts').innerHTML=rows.map(a=>{
+  const cls=a.level==='HIGH RISK'?'high':a.level==='DELIVERY FAILURE'?'medium':'info';
+  return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line)">
+   <span class="pill ${cls}">${esc(a.level)}</span>
+   <div style="flex:1;min-width:0"><b>${esc(a.device||'Unknown device')}</b><div class="muted" style="margin-top:3px">${esc(a.message)}</div><div class="muted" style="margin-top:4px">${esc(date(a.time))}</div></div>
+  </div>`;
+ }).join('');
+}
+
+function renderEvents(data){
+ const all=arr(data.persistent_assessments).slice().reverse();
+ const q=$('event-search').value.toLowerCase(),risk=$('event-risk').value,action=$('event-action').value;
+ const rows=all.filter(e=>(!risk||e.risk_level===risk)&&(!action||e.action===action)&&(!q||`${e.device_id} ${arr(e.reasons).join(' ')}`.toLowerCase().includes(q)));
+ $('history-count').textContent=`${all.length} retained events`;
+ if(!rows.length){empty('event-body',7,'No events match these filters.');return;}
+ $('event-body').innerHTML=rows.slice(0,200).map((e,i)=>{const delivery=e.event_delivery||{};return `<tr data-i="${i}">${cell(esc(date(e.timestamp)))}${cell(esc(e.device_id))}${cell(pill(e.risk_level))}${cell(e.risk_score??'—')}${cell(pill(e.action))}${cell(pill(delivery.decision||'NOT_FORWARDED'))}${cell(delivery.forwarded===true?pill('DELIVERED'):delivery.reason?esc(delivery.reason):'—')}</tr>`;}).join('');
+ $('event-body').querySelectorAll('tr').forEach((tr,i)=>tr.addEventListener('click',()=>showDetails('Security event',rows[i])));
+}
+function renderMicrosegmentation(data){
+ const m=data.microsegmentation||{};
+ const policies=Array.isArray(m.policies)?m.policies:[];
+ const count=document.getElementById('policy-count');
+ const status=document.getElementById('policy-status');
+ const body=document.getElementById('policy-body');
+
+ if(!count || !body) return;
+
+ if(!m.available){
+  count.textContent='Unavailable';
+  if(status) status.textContent='Policy data unavailable: '+(m.error||'Unknown error');
+  body.innerHTML='<tr><td colspan="5">Policy data unavailable</td></tr>';
+  return;
+ }
+
+ count.textContent=policies.length+' policies';
+ if(status) status.textContent='Retrieved '+policies.length+' policies from the Kubernetes API.';
+
+ if(!policies.length){
+  body.innerHTML='<tr><td colspan="5">No policies returned</td></tr>';
+  return;
+ }
+
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+ body.innerHTML=policies.map(p=>{
+  const selector=JSON.stringify(p.pod_selector||{});
+  const directions=(p.policy_types||[]).join(', ');
+  const rules=(p.rules||[]).map(r=>{
+   const peers=(r.peers||[]).map(x=>JSON.stringify(x)).join('; ')||'Any peer';
+   const ports=(r.ports||[]).map(x=>(x.protocol||'TCP')+'/'+(x.port??'all')).join(', ')||'Any port';
+   return (r.direction||'RULE')+': '+peers+'; ports: '+ports;
+  }).join(' | ')||'No allow rules';
+
+  return '<tr>'+
+   '<td>'+esc(p.namespace||'—')+'</td>'+
+   '<td>'+esc(p.name||'—')+'</td>'+
+   '<td>'+esc(selector)+'</td>'+
+   '<td>'+esc(directions)+'</td>'+
+   '<td>'+esc(rules)+'</td>'+
+   '</tr>';
+ }).join('');
+}
+function render(data){
+ snapshot=data;lastSuccess=new Date();$('error').classList.remove('show');
+ const devices=latestDevices(data),events=arr(data.persistent_assessments),decisions=arr(data.zero_trust_decisions);
+ const latest=arr(data.latest_device_assessments),now=today();
+ $('m-devices').textContent=devices.length;
+ $('m-high').textContent=latest.filter(e=>e.risk_level==='HIGH').length;
+ $('m-events').textContent=events.filter(e=>String(e.timestamp||'').slice(0,10)===now).length;
+ $('m-blocks').textContent=decisions.filter(d=>['DENY','RESTRICT'].includes(d.decision)).length;
+ $('updated-at').textContent=new Date().toLocaleTimeString();
+ $('health-label').textContent=data.telemetry_available&&data.monitor_available?'API ONLINE':'PARTIAL DATA';
+ $('health-dot').classList.toggle('bad',!(data.telemetry_available&&data.monitor_available));
+ $('source-label').textContent=`Source: ${data.source||'unknown'} · History: ${data.history_source||'unknown'}`;
+ $('refresh-state').textContent='Live snapshot loaded';
+ drawLine('risk-chart',arr(data.assessments).slice(-30));
+ renderRiskBars(devices);renderDevices(devices);renderDecisions(data);renderLiveAlerts(data);renderEvents(data);renderTrustHistory(data);renderMicrosegmentation(data);
+}
+async function refresh(){
+ if(busy)return;busy=true;$('refresh-state').textContent='Refreshing…';
+ try{const r=await fetch('/api/snapshot',{cache:'no-store'});if(!r.ok)throw new Error('API returned HTTP '+r.status);const data=await r.json();render(data);}
+ catch(e){$('health-label').textContent='API UNAVAILABLE';$('health-dot').classList.add('bad');$('refresh-state').textContent='Refresh failed';$('error').textContent='Unable to load live data: '+e.message+' — previous values, if any, may be stale.';$('error').classList.add('show');}
+ finally{busy=false;}
+}
+function exportCSV(){
+ if(!snapshot){alert('No snapshot available to export.');return;}
+ const rows=[['timestamp','device_id','risk_level','risk_score','action','reasons','receiver_decision','forwarded']];
+ for(const e of arr(snapshot.persistent_assessments)){const d=e.event_delivery||{};rows.push([e.timestamp,e.device_id,e.risk_level,e.risk_score,e.action,arr(e.reasons).join('; '),d.decision,d.forwarded]);}
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='zero-trust-security-events.csv';a.click();URL.revokeObjectURL(url);
+}
+$('trust-device').addEventListener('change',()=>snapshot&&renderTrustHistory(snapshot));
+$('refresh-btn').addEventListener('click',refresh);$('export-btn').addEventListener('click',exportCSV);
+$('device-search').addEventListener('input',()=>snapshot&&renderDevices(latestDevices(snapshot)));
+$('device-risk').addEventListener('change',()=>snapshot&&renderDevices(latestDevices(snapshot)));
+$('clear-device-filter').addEventListener('click',()=>{$('device-search').value='';$('device-risk').value='';snapshot&&renderDevices(latestDevices(snapshot));});
+for(const id of ['event-search','event-risk','event-action'])$(id).addEventListener(id==='event-search'?'input':'change',()=>snapshot&&renderEvents(snapshot));
+$('close-details').addEventListener('click',()=>$('details').close());
+$('details').addEventListener('click',e=>{if(e.target===$('details'))$('details').close();});
+window.addEventListener('resize',()=>{if(snapshot){drawLine('risk-chart',arr(snapshot.assessments).slice(-30));renderTrustHistory(snapshot);}});
+refresh();setInterval(refresh,5000);
+})();
+</script>
+</body>
+</html>
+saniya@LAPTOP-3NB66DEL:~/zero-trust-iot$

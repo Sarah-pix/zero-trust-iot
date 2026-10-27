@@ -15,6 +15,87 @@ HTML_FILE = ROOT / "monitoring" / "dashboard" / "index.html"
 HOST = "127.0.0.1"
 PORT = 8000
 
+def read_microsegmentation_policies():
+    """Read Kubernetes NetworkPolicies without changing the cluster."""
+    command = [
+        "kubectl", "get", "networkpolicies",
+        "--all-namespaces", "-o", "json",
+    ]
+
+    try:
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {
+            "available": False,
+            "error": "kubectl_unavailable",
+            "policies": [],
+        }
+
+    if result.returncode != 0:
+        return {
+            "available": False,
+            "error": "policy_read_failed",
+            "policies": [],
+        }
+
+    try:
+        items = json.loads(result.stdout).get("items", [])
+    except (json.JSONDecodeError, AttributeError):
+        return {
+            "available": False,
+            "error": "invalid_policy_response",
+            "policies": [],
+        }
+
+    policies = []
+
+    for item in items:
+        metadata = item.get("metadata", {})
+        spec = item.get("spec", {})
+
+        rules = []
+        for direction in ("ingress", "egress"):
+            for rule in spec.get(direction, []):
+                peers = rule.get("from" if direction == "ingress" else "to", [])
+
+                ports = [
+                    {
+                        "protocol": p.get("protocol", "TCP"),
+                        "port": p.get("port", "ALL"),
+                    }
+                    for p in rule.get("ports", [])
+                ]
+
+                rules.append({
+                    "direction": direction.upper(),
+                    "peers": peers,
+                    "ports": ports or [{"protocol": "ALL", "port": "ALL"}],
+                })
+
+        policies.append({
+            "namespace": metadata.get("namespace", "unknown"),
+            "name": metadata.get("name", "unknown"),
+            "pod_selector": spec.get("podSelector", {}),
+            "policy_types": spec.get("policyTypes", []),
+            "ingress_rule_count": len(spec.get("ingress", [])),
+            "egress_rule_count": len(spec.get("egress", [])),
+            "rules": rules,
+        })
+
+    policies.sort(key=lambda p: (p["namespace"], p["name"]))
+
+    return {
+        "available": True,
+        "error": None,
+        "policies": policies,
+    }
+
 
 def read_logs(namespace, workload, tail=300):
     command = [
@@ -188,23 +269,20 @@ def snapshot():
     )
 
     return {
-        "source": "kubernetes_logs_read_only",
-        "history_source": "sqlite_persistent_event_history",
+        "telemetry": devices[-50:],
+        "assessments": assessments[-50:],
         "persistent_assessments": persistent_assessments,
         "latest_device_assessments": latest_device_assessments,
         "zero_trust_decisions": zero_trust_decisions,
-
-        "telemetry_available": telemetry_error is None,
-        "monitor_available": monitor_error is None,
-        "telemetry": devices[-50:],
-        "assessments": assessments[-50:],
+        "source": "Kubernetes telemetry and assessment records",
+        "history_source": "Local persistent event store",
+        "microsegmentation": read_microsegmentation_policies(),
         "notes": [
             "Data is limited to the latest retained Kubernetes log lines.",
             "Missing data means unavailable, not zero risk.",
             "Quarantine is not triggered by this dashboard.",
         ],
     }
-
 
 class Handler(BaseHTTPRequestHandler):
     def send_bytes(self, status, content_type, payload):
@@ -219,6 +297,12 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/snapshot":
             data = json.dumps(snapshot(), allow_nan=False).encode("utf-8")
+            self.send_bytes(200, "application/json; charset=utf-8", data)
+        elif path == "/api/microsegmentation":
+            data = json.dumps(
+                read_microsegmentation_policies(),
+                allow_nan=False,
+            ).encode("utf-8")
             self.send_bytes(200, "application/json; charset=utf-8", data)
         elif path == "/" or path == "/index.html":
             if not HTML_FILE.is_file():

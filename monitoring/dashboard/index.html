@@ -1,3 +1,5 @@
+saniya@LAPTOP-3NB66DEL:~/zero-trust-iot$ cd ~/zero-trust-iot
+cat monitoring/dashboard/index.html
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,6 +12,145 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142642 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:var(--text);background:#1a2940;border:1px solid var(--line);border-radius:8px;padding:9px 12px}button:hover{border-color:var(--cyan)}input,select{background:#0b1422;color:var(--text);border:1px solid var(--line);padding:9px;border-radius:8px;max-width:100%}a{color:var(--cyan)}.shell{max-width:1600px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}.brand{display:flex;gap:13px;align-items:center}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#133648;color:var(--cyan);font-size:23px;border:1px solid #236075}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:800}.brand h1{font-size:22px;line-height:1.2;margin:3px 0}.muted,.note{color:var(--muted)}.muted{font-size:12px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:30px;padding:7px 11px;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}.dot.bad{background:var(--red)}.safety{margin:18px 0;background:#122c2a;border:1px solid #24554d;border-radius:10px;padding:11px 14px;color:#a9f1d6;font-size:12px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 12px}.section-head h2{font-size:15px;margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.metric,.panel{background:linear-gradient(145deg,#121d2d,#0e1725);border:1px solid var(--line);border-radius:13px;min-width:0}.metric{padding:17px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;right:-22px;top:-28px;width:90px;height:90px;border-radius:50%;background:#4dd9e80c}.metric .label{font-size:12px;color:var(--muted)}.metric .value{font-size:30px;font-weight:750;letter-spacing:-1px;margin:9px 0 2px}.metric .sub{font-size:11px;color:var(--muted)}.accent{color:var(--cyan)}.green{color:var(--green)}.yellow{color:var(--amber)}.red{color:var(--red)}.layout2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.layout3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.panel{padding:17px}.panel h3{font-size:13px;margin:0 0 4px}.panel .desc{font-size:11px;color:var(--muted);margin:0 0 14px}.chart{width:100%;height:205px;display:block}.chart-small{height:170px}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:7px}.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--cyan);margin-right:6px}.legend .lg2:before{background:var(--blue)}.legend .lg3:before{background:var(--amber)}.segmap{width:100%;height:auto;display:block;min-height:220px}.segmap .node{fill:#13263a;stroke:#31506c;stroke-width:1.3}.segmap .ntext{fill:#e8effa;font-size:12px;font-weight:650}.segmap .subtext{fill:#8fa2bb;font-size:10px}.segmap .path{stroke:#4dd9e8;stroke-width:2;fill:none;stroke-dasharray:5 4}.segmap .blocked{stroke:#ff7185;stroke-width:1.5;fill:none;stroke-dasharray:3 5}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:13px}.tools input{flex:1;min-width:160px}.tools select{min-width:120px}.table-wrap{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th{text-align:left;color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.6px;background:#0b1422}td,th{padding:11px 10px;border-bottom:1px solid #202e41}tbody tr:hover{background:#172439}tbody tr{cursor:pointer}.pill{display:inline-flex;border-radius:30px;padding:3px 8px;font-size:10px;font-weight:750;letter-spacing:.3px;background:#253248;color:#c4d3e8}.pill.low,.pill.allow,.pill.accept{background:#12372f;color:#73e9bd}.pill.medium,.pill.restrict{background:#44351e;color:#ffd58d}.pill.high,.pill.deny,.pill.alert,.pill.quarantine{background:#482331;color:#ff9cad}.pill.info{background:#17374a;color:#83e9f2}.empty{color:var(--muted);padding:20px;text-align:center}.barline{display:flex;align-items:center;gap:10px;margin:13px 0;font-size:12px}.barline .name{width:74px;color:var(--muted)}.barline .track{height:8px;flex:1;background:#202d40;border-radius:8px;overflow:hidden}.barline .fill{height:100%;border-radius:8px;background:var(--cyan)}.barline .num{width:25px;text-align:right}.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:24px;padding:16px 0;border-top:1px solid var(--line)}.error{display:none;background:#3b1b28;border:1px solid #713244;color:#ffb2c0;padding:12px;border-radius:9px;margin:14px 0}.error.show{display:block}.small{font-size:11px}.hidden{display:none!important}dialog{background:#101b2a;color:var(--text);border:1px solid #36516d;border-radius:13px;width:min(650px,calc(100% - 28px));max-height:85vh;overflow:auto}dialog::backdrop{background:#020610cc}.detail-grid{display:grid;grid-template-columns:150px 1fr;gap:8px;font-size:12px}.detail-grid div{padding:7px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.detail-grid div:nth-child(odd){color:var(--muted)}.close-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
 @media(max-width:1000px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.layout3{grid-template-columns:1fr 1fr}.layout2{grid-template-columns:1fr}}@media(max-width:600px){.shell{padding:13px}.metrics{gap:8px}.metric{padding:12px}.metric .value{font-size:25px}.layout3{grid-template-columns:1fr}.brand h1{font-size:18px}.top-actions{width:100%}.top-actions button{flex:1}}
 </style>
+
+<style>
+#policy-body td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
+}
+#policy-body td:last-child {
+  min-width: 280px;
+  max-width: 520px;
+}
+</style>
+
+
+<style id="policy-table-polish">
+#policy-body td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  vertical-align: top;
+  padding: 14px 12px !important;
+  line-height: 1.6;
+  font-size: 12px;
+}
+#policy-body td:nth-child(1) {
+  min-width: 100px;
+  color: #a9cfff;
+  font-weight: 600;
+}
+#policy-body td:nth-child(2) {
+  min-width: 165px;
+  font-weight: 600;
+}
+#policy-body td:nth-child(3) {
+  min-width: 220px;
+  max-width: 300px;
+  color: #c6d5e8;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+#policy-body td:nth-child(4) {
+  min-width: 105px;
+}
+#policy-body td:nth-child(5) {
+  min-width: 280px;
+  max-width: 460px;
+  color: #c6d5e8;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+#policy-body tr:hover {
+  background: rgba(65, 190, 220, 0.07);
+}
+#policy-body tr td {
+  border-bottom: 1px solid rgba(130, 165, 200, 0.16);
+}
+</style>
+
+
+<style id="professional-policy-table">
+#policy-body td {
+  padding: 15px 12px !important;
+  line-height: 1.65 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  vertical-align: top !important;
+  font-size: 12px !important;
+}
+#policy-body td:nth-child(1) {
+  min-width: 105px;
+  color: #9dd6ff;
+  font-weight: 700;
+}
+#policy-body td:nth-child(2) {
+  min-width: 165px;
+  color: #f1f6ff;
+  font-weight: 700;
+}
+#policy-body td:nth-child(3) {
+  min-width: 190px;
+  max-width: 250px;
+  color: #c4d5e8;
+  font-family: inherit !important;
+}
+#policy-body td:nth-child(4) {
+  min-width: 105px;
+  color: #8fe3d2;
+}
+#policy-body td:nth-child(5) {
+  min-width: 260px;
+  max-width: 400px;
+  color: #c4d5e8;
+  font-family: inherit !important;
+}
+#policy-body tr:hover {
+  background: rgba(64, 190, 220, .08);
+}
+#policy-body tr td {
+  border-bottom: 1px solid #26394d;
+}
+#policy-count {
+  font-size: 12px;
+  font-weight: 700;
+}
+</style>
+
+
+<style id="readable-policy-table">
+#policy-body td {
+  padding: 14px 12px !important;
+  line-height: 1.55 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  vertical-align: top !important;
+  font-size: 12px !important;
+}
+#policy-body td:nth-child(1) { min-width: 105px; }
+#policy-body td:nth-child(2) { min-width: 160px; }
+#policy-body td:nth-child(3) { min-width: 190px; max-width: 260px; color: #c8d9ec; }
+#policy-body td:nth-child(4) { min-width: 100px; }
+#policy-body td:nth-child(5) { min-width: 260px; max-width: 430px; }
+#policy-body tr { border-bottom: 1px solid #293c51; }
+.namespace-label { color: #9dd6ff; font-weight: 700; }
+.selector-label { font-family: inherit; font-size: 12px; }
+.direction-label {
+  display: inline-block; margin: 2px 3px 2px 0; padding: 3px 7px;
+  border-radius: 5px; background: #19364a; color: #8fe3d2;
+}
+.policy-rule {
+  margin: 0 0 8px; padding: 9px 10px; border-left: 2px solid #38b9c8;
+  border-radius: 4px; background: rgba(15, 29, 45, .7);
+}
+.policy-rule b { color: #9fb8d3; font-weight: 600; }
+.rule-direction { display: block; margin-bottom: 4px; color: #79dfe8; font-weight: 700; }
+.policy-deny { color: #b8c7d8; font-style: italic; }
+#policy-body tr:hover { background: rgba(64, 190, 220, .06); }
+</style>
+
 </head>
 <body>
 <main class="shell">
@@ -25,6 +166,51 @@
  <article class="metric"><div class="label">Latest high-risk devices</div><div class="value red" id="m-high">—</div><div class="sub">Based on latest assessment per device</div></article>
  <article class="metric"><div class="label">Assessments today</div><div class="value" id="m-events">—</div><div class="sub">Persistent assessment history</div></article>
  <article class="metric"><div class="label">Access restrictions</div><div class="value yellow" id="m-blocks">—</div><div class="sub">Latest DENY / RESTRICT decisions</div></article>
+</section>
+<div class="section-head">
+ <div><h2>High-Risk Incident Summary</h2>
+ <p>Retained high-risk assessment records and their recorded response</p></div>
+ <span class="pill warn">INCIDENT REVIEW</span>
+</div>
+<section class="panel" id="incident-summary">
+ <div class="metrics">
+  <article class="metric"><span class="muted">HIGH-risk records</span><strong id="incident-count">—</strong><small>Retained assessments, not unique incidents</small></article>
+  <article class="metric"><span class="muted">Latest HIGH-risk device</span><strong id="incident-device">—</strong><small id="incident-time">Timestamp unavailable</small></article>
+  <article class="metric"><span class="muted">Latest risk score</span><strong id="incident-score">—</strong><small id="incident-reason">Reason unavailable</small></article>
+  <article class="metric"><span class="muted">Recorded response</span><strong id="incident-response">—</strong><small id="incident-mode">Check event delivery details</small></article>
+ </div>
+ <p class="muted" id="incident-status">Waiting for assessment history…</p>
+</section>
+<div class="section-head">
+ <div><h2>Security Performance Summary</h2>
+ <p>Recorded assessment and response-delivery indicators</p></div>
+ <span class="pill info">PERFORMANCE</span>
+</div>
+<section class="panel" id="security-performance">
+ <div class="metrics">
+  <article class="metric">
+   <span class="muted">HIGH-risk records</span>
+   <strong id="perf-high">—</strong>
+   <small>Retained assessment records</small>
+  </article>
+  <article class="metric">
+   <span class="muted">Marked forwarded</span>
+   <strong id="perf-forwarded">—</strong>
+   <small id="perf-forwarded-detail">Forwarding status unavailable</small>
+  </article>
+  <article class="metric">
+   <span class="muted">Would quarantine</span>
+   <strong id="perf-quarantine">—</strong>
+   <small>Recorded simulated decisions</small>
+  </article>
+  <article class="metric">
+   <span class="muted">Assessment records</span>
+   <strong id="perf-total">—</strong>
+   <small>Records in available history</small>
+  </article>
+ </div>
+ <p class="muted" id="perf-status">Waiting for assessment history…</p>
+ <p class="muted">These are retained-record counts, not necessarily unique incidents. Simulated quarantine decisions do not mean workloads were actually quarantined.</p>
 </section>
 <div class="section-head"><div><h2>Risk intelligence</h2><p>Trends use available assessment history; unavailable values remain unknown</p></div></div>
 <section class="layout2">
@@ -66,6 +252,77 @@
 <section class="panel"><div class="table-wrap"><table><thead><tr><th>Device</th><th>Identity status</th><th>Segment</th><th>Risk score</th><th>Decision</th><th>Reason</th><th>Mode</th></tr></thead><tbody id="decision-body"><tr><td colspan="6" class="empty">Loading decisions…</td></tr></tbody></table></div></section>
 <div class="section-head"><div><h2>Live security alerts</h2><p>Alerts derived from actual assessments and receiver-delivery status</p></div><span class="pill info" id="alert-count">0 alerts</span></div>
 <section class="panel">
+
+<div class="section-head">
+ <div>
+  <h2>Microsegmentation Verification</h2>
+  <p>Recorded connectivity tests · not continuously executed</p>
+ </div>
+ <span class="pill info">TEST EVIDENCE</span>
+</div>
+<section class="panel">
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Source</th>
+     <th>Destination</th>
+     <th>Observed result</th>
+     <th>Evidence / relevant policy</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td>IoT device (seg-iot)</td>
+     <td>Application server (seg-app)</td>
+     <td><span class="pill info">HTTP 200 OK</span></td>
+     <td>Previously successful connectivity test; relevant policy: allow-iot-to-app</td>
+    </tr>
+    <tr>
+     <td>Application server (seg-app)</td>
+     <td>Database (seg-db)</td>
+     <td><span class="pill info">HTTP 200 OK</span></td>
+     <td>Previously successful connectivity test; relevant policy: allow-app-to-database</td>
+    </tr>
+    <tr>
+     <td>IoT device (seg-iot)</td>
+     <td>Database (seg-db)</td>
+     <td><span class="pill high">CONNECTION REFUSED</span></td>
+     <td>Previously observed connection failure; consistent with db-default-deny and the restricted database ingress rules</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+ <p class="muted">These are historical observations, not results of a test running now. A connection refusal alone does not prove which rule caused the failure. The database policies are displayed separately below.</p>
+</section>
+
+<div class="section-head">
+ <div>
+  <h2>Configured Kubernetes NetworkPolicies</h2>
+  <p>Policies retrieved from the Kubernetes API · refreshed automatically</p>
+ </div>
+ <span class="pill info" id="policy-count">Loading policies</span>
+</div>
+<section class="panel">
+ <div id="policy-status" class="muted">Loading NetworkPolicies…</div>
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Namespace</th>
+     <th>Policy</th>
+     <th>Pod selector</th>
+     <th>Direction</th>
+     <th>Rules</th>
+    </tr>
+   </thead>
+   <tbody id="policy-body">
+    <tr><td colspan="5" class="empty">Loading policies…</td></tr>
+   </tbody>
+  </table>
+ </div>
+ <p class="muted">This table shows configured policy rules, not proof of successful traffic enforcement. Validate enforcement separately with connectivity tests.</p>
+</section>
  <div id="live-alerts" aria-live="polite"><div class="empty">Waiting for live assessment data…</div></div>
  <p class="muted">Alerts are informational. Receiver failures are not proof of an attack. Quarantine remains simulated in READ_ONLY mode.</p>
 </section>
@@ -107,6 +364,33 @@ function drawLine(canvasId,points,maxY=100){
  const left=34,right=12,top=15,bottom=27,cw=w-left-right,ch=h-top-bottom;
  ctx.font='10px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
  for(let i=0;i<=4;i++){const y=top+ch*i/4;ctx.strokeStyle='#26364a';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle='#8fa2bb';ctx.fillText(String(Math.round(maxY*(1-i/4))),left-7,y);}
+ ctx.save();
+ ctx.setLineDash([5,4]);
+ if(maxY>=40){
+  const y40=top+(1-40/maxY)*ch;
+  ctx.strokeStyle='#ffb454';
+  ctx.beginPath();
+  ctx.moveTo(left,y40);
+  ctx.lineTo(w-right,y40);
+  ctx.stroke();
+  ctx.fillStyle='#ffb454';
+  ctx.textAlign='left';
+  ctx.textBaseline='bottom';
+  ctx.fillText('Monitor HIGH: 40',left+5,y40-3);
+ }
+ if(maxY>=70){
+  const y70=top+(1-70/maxY)*ch;
+  ctx.strokeStyle='#ff6b6b';
+  ctx.beginPath();
+  ctx.moveTo(left,y70);
+  ctx.lineTo(w-right,y70);
+  ctx.stroke();
+  ctx.fillStyle='#ff6b6b';
+  ctx.textAlign='left';
+  ctx.textBaseline='top';
+  ctx.fillText('Policy DENY: 70',left+5,y70+3);
+ }
+ ctx.restore();
  const values=points.slice(-30).map(p=>typeof p.risk_score==='number'?Math.max(0,Math.min(maxY,p.risk_score)):null);
  if(!values.length||values.every(v=>v===null)){ctx.textAlign='center';ctx.fillStyle='#8fa2bb';ctx.fillText('No risk scores available',w/2,h/2);return;}
  const usable=Math.max(1,values.length-1),coords=values.map((v,i)=>v===null?null:[left+i/usable*cw,top+(1-v/maxY)*ch]);
@@ -193,7 +477,7 @@ function renderLiveAlerts(data){
    alerts.push({level:'HIGH RISK',device:e.device_id,message:`Risk score ${e.risk_score??'unknown'} · ${arr(e.reasons).join(', ')||'No reason provided'}`,time:e.timestamp});
   }
  }
- for(const e of history.slice(-30).reverse()){
+for(const e of history.slice().reverse()){
   const d=e.event_delivery||{};
   if(d.forwarded===false&&d.reason==='receiver_unavailable'){
    alerts.push({level:'DELIVERY FAILURE',device:e.device_id,message:'Security event receiver was unavailable for this assessment.',time:e.timestamp});
@@ -226,10 +510,82 @@ function renderEvents(data){
  const q=$('event-search').value.toLowerCase(),risk=$('event-risk').value,action=$('event-action').value;
  const rows=all.filter(e=>(!risk||e.risk_level===risk)&&(!action||e.action===action)&&(!q||`${e.device_id} ${arr(e.reasons).join(' ')}`.toLowerCase().includes(q)));
  $('history-count').textContent=`${all.length} retained events`;
- if(!rows.length){empty('event-body',7,'No events match these filters.');return;}
+ if(!rows.length){empty('event-body',7,'No security events recorded for the current filters.');return;}
  $('event-body').innerHTML=rows.slice(0,200).map((e,i)=>{const delivery=e.event_delivery||{};return `<tr data-i="${i}">${cell(esc(date(e.timestamp)))}${cell(esc(e.device_id))}${cell(pill(e.risk_level))}${cell(e.risk_score??'—')}${cell(pill(e.action))}${cell(pill(delivery.decision||'NOT_FORWARDED'))}${cell(delivery.forwarded===true?pill('DELIVERED'):delivery.reason?esc(delivery.reason):'—')}</tr>`;}).join('');
  $('event-body').querySelectorAll('tr').forEach((tr,i)=>tr.addEventListener('click',()=>showDetails('Security event',rows[i])));
 }
+
+function renderMicrosegmentation(data) {
+  const m = data.microsegmentation || {};
+  const policies = Array.isArray(m.policies) ? m.policies : [];
+  const count = document.getElementById('policy-count');
+  const status = document.getElementById('policy-status');
+  const body = document.getElementById('policy-body');
+
+  if (count) count.textContent = policies.length + ' policies';
+  if (status) status.textContent =
+    'Retrieved ' + policies.length + ' policies from the Kubernetes API.';
+  if (!body) return;
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function selectorText(sel) {
+    if (!sel || !Object.keys(sel).length) return 'All pods';
+    const parts = [];
+    Object.entries(sel.matchLabels || {}).forEach(([k,v]) =>
+      parts.push(k + ' = ' + v));
+    (sel.matchExpressions || []).forEach(x =>
+      parts.push(x.key + ' ' + x.operator.toLowerCase() +
+        (x.values?.length ? ' ' + x.values.join(', ') : '')));
+    return parts.join('; ') || 'Custom selector';
+  }
+
+  function peerText(peer) {
+    const parts = [];
+    const ns = peer.namespaceSelector?.matchLabels?.['kubernetes.io/metadata.name'];
+    if (ns) parts.push('Namespace: ' + ns);
+    else if (peer.namespaceSelector) parts.push('Selected namespace');
+    if (peer.podSelector) parts.push('Pods: ' + selectorText(peer.podSelector));
+    if (peer.ipBlock?.cidr) parts.push('IP: ' + peer.ipBlock.cidr);
+    return parts.join(' · ') || 'Any peer';
+  }
+
+  function ruleText(rule) {
+    const peers = (rule.peers || []).map(peerText);
+    const ports = (rule.ports || []).map(p => {
+      const protocol = p.protocol || 'TCP';
+      const port = p.port ?? 'all';
+      return protocol + '/' + port;
+    });
+    return '<div class="policy-rule">' +
+      '<span class="rule-direction">' + esc(rule.direction || 'Rule') + '</span>' +
+      '<div><b>Destination / source:</b> ' + esc(peers.join('; ') || 'Any peer') + '</div>' +
+      '<div><b>Ports:</b> ' + esc(ports.join(', ') || 'All ports') + '</div>' +
+      '</div>';
+  }
+
+  if (!policies.length) {
+    body.innerHTML = '<tr><td colspan="5">No policies returned</td></tr>';
+    return;
+  }
+
+  body.innerHTML = policies.map(p => {
+    const rules = (p.rules || []).length
+      ? p.rules.map(ruleText).join('')
+      : '<span class="policy-deny">No allow rules</span>';
+
+    return '<tr>' +
+      '<td><span class="namespace-label">' + esc(p.namespace || '—') + '</span></td>' +
+      '<td><strong>' + esc(p.name || '—') + '</strong></td>' +
+      '<td><span class="selector-label">' + esc(selectorText(p.pod_selector)) + '</span></td>' +
+      '<td>' + (p.policy_types || []).map(d =>
+        '<span class="direction-label">' + esc(d) + '</span>').join(' ') + '</td>' +
+      '<td>' + rules + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
 function render(data){
  snapshot=data;lastSuccess=new Date();$('error').classList.remove('show');
  const devices=latestDevices(data),events=arr(data.persistent_assessments),decisions=arr(data.zero_trust_decisions);
@@ -241,11 +597,67 @@ function render(data){
  $('updated-at').textContent=new Date().toLocaleTimeString();
  $('health-label').textContent=data.telemetry_available&&data.monitor_available?'API ONLINE':'PARTIAL DATA';
  $('health-dot').classList.toggle('bad',!(data.telemetry_available&&data.monitor_available));
- $('source-label').textContent=`Source: ${data.source||'unknown'} · History: ${data.history_source||'unknown'}`;
+ $('source-label').textContent=`Source: ${data.source||'Not reported by API'} · History: ${data.history_source||'Not reported by API'}`;
  $('refresh-state').textContent='Live snapshot loaded';
  drawLine('risk-chart',arr(data.assessments).slice(-30));
- renderRiskBars(devices);renderDevices(devices);renderDecisions(data);renderLiveAlerts(data);renderEvents(data);renderTrustHistory(data);
+ renderRiskBars(devices);renderDevices(devices);renderDecisions(data);renderLiveAlerts(data);renderEvents(data);renderTrustHistory(data);renderMicrosegmentation(data);renderIncidentSummary(data);renderSecurityPerformance(data);
 }
+
+
+function renderSecurityPerformance(data) {
+ const records = arr(data.persistent_assessments);
+ const high = records.filter(e => e.risk_level === 'HIGH');
+ const forwarded = records.filter(e =>
+  (e.event_delivery || {}).forwarded === true
+ );
+ const simulated = records.filter(e =>
+  (e.event_delivery || {}).decision === 'WOULD_QUARANTINE'
+ );
+
+ $('perf-high').textContent = String(high.length);
+ $('perf-forwarded').textContent = String(forwarded.length);
+ $('perf-forwarded-detail').textContent =
+  records.length
+   ? `${Math.round(forwarded.length / records.length * 100)}% of retained records marked forwarded`
+   : 'No retained records available';
+ $('perf-quarantine').textContent = String(simulated.length);
+ $('perf-total').textContent = String(records.length);
+ $('perf-status').textContent =
+  `Summary calculated from ${records.length} retained assessment records.`;
+}
+
+function renderIncidentSummary(data){
+ const events=arr(data.persistent_assessments);
+ const high=events.filter(e=>e.risk_level==='HIGH');
+ const latest=high.slice().sort((a,b)=>
+  String(b.timestamp||'').localeCompare(String(a.timestamp||'')))[0];
+
+ $('incident-count').textContent=String(high.length);
+ if(!latest){
+  $('incident-device').textContent='None retained';
+  $('incident-time').textContent='No HIGH-risk record available';
+  $('incident-score').textContent='—';
+  $('incident-reason').textContent='No recorded reason';
+  $('incident-response').textContent='—';
+  $('incident-mode').textContent='No response record';
+  $('incident-status').textContent='No HIGH-risk assessments found in the available history.';
+  return;
+ }
+
+ const delivery=latest.event_delivery||{};
+ $('incident-device').textContent=latest.device_id||'Unknown device';
+ $('incident-time').textContent=date(latest.timestamp);
+ $('incident-score').textContent=latest.risk_score??'—';
+ $('incident-reason').textContent=arr(latest.reasons).join(', ')||'No reason recorded';
+ $('incident-response').textContent=delivery.decision||latest.action||'Unknown';
+ $('incident-mode').textContent=delivery.dry_run===true
+  ?'DRY RUN — Kubernetes unchanged'
+  :'See event details for enforcement status';
+ $('incident-status').textContent=
+  'Showing the latest HIGH-risk record from '+high.length+
+  ' retained HIGH-risk assessment record(s).';
+}
+
 async function refresh(){
  if(busy)return;busy=true;$('refresh-state').textContent='Refreshing…';
  try{const r=await fetch('/api/snapshot',{cache:'no-store'});if(!r.ok)throw new Error('API returned HTTP '+r.status);const data=await r.json();render(data);}
@@ -273,3 +685,4 @@ refresh();setInterval(refresh,5000);
 </script>
 </body>
 </html>
+saniya@LAPTOP-3NB66DEL:~/zero-trust-iot$

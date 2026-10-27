@@ -20,9 +20,11 @@ import sys
 # Use the simulator's existing authentication implementation.
 sys.path.insert(0, "/app")
 from device_identity import sign_challenge
+from sensor_simulator import build_url_opener
 
 device_id = "quarantine-test-01"
-base_url = "http://telemetry-receiver.seg-app.svc.cluster.local:8080"
+base_url = "https://telemetry-receiver.seg-app.svc.cluster.local:8080"
+opener = build_url_opener(device_id)
 
 reading = {
     "device_id": device_id,
@@ -40,7 +42,7 @@ key = bytes.fromhex((secret_dir / f"{device_id}.key").read_text().strip())
 challenge_url = (
     f"{base_url}/challenge?device_id={device_id}"
 )
-with urllib.request.urlopen(challenge_url, timeout=5) as response:
+with opener.open(challenge_url, timeout=5) as response:
     challenge_result = json.loads(response.read().decode())
 
 challenge = challenge_result["challenge"]
@@ -66,7 +68,7 @@ request = urllib.request.Request(
     method="POST",
 )
 
-with urllib.request.urlopen(request, timeout=5) as response:
+with opener.open(request, timeout=5) as response:
     print(response.read().decode())
 '''
 

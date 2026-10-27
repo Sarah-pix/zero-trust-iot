@@ -35,3 +35,6 @@ monitoring/dashboard/*.db-journal
 
 # Local mTLS test certificates and private keys
 /local-mtls/
+
+# Local ESP32 configuration; never commit Wi-Fi credentials
+/firmware/include/device_config.h

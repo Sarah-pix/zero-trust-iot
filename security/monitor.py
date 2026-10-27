@@ -19,7 +19,10 @@ EVENT_RECEIVER_URL = os.environ.get(
     "http://127.0.0.1:8083/event",
 )
 EVENT_TOKEN = os.environ.get("EVENT_TOKEN", "")
-
+# Optional Catalyst cloud reporting; disabled unless configured.
+CATALYST_URL = os.environ.get("CATALYST_URL", "").rstrip("/")
+CATALYST_TOKEN = os.environ.get("CATALYST_TOKEN", "")
+CATALYST_TIMEOUT_SECONDS = 2
 # Only this explicitly registered test device can enter the
 # quarantine dry-run workflow during this prototype.
 EVENT_FORWARD_DEVICE = "quarantine-test-01"
@@ -29,6 +32,57 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
 )
 
+
+def forward_to_catalyst(event):
+    """Optionally report a completed assessment to Catalyst."""
+    if not CATALYST_URL:
+        return {"forwarded": False, "reason": "catalyst_not_configured"}
+
+    if not CATALYST_TOKEN:
+        return {"forwarded": False, "reason": "token_not_configured"}
+
+    payload = {
+        "device_id": event.get("device_id"),
+        "risk_score": event.get("risk_score"),
+        "risk_level": event.get("risk_level"),
+    }
+
+    request = urllib.request.Request(
+        f"{CATALYST_URL.rstrip('/')}/telemetry",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {CATALYST_TOKEN}",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(
+            request, timeout=CATALYST_TIMEOUT_SECONDS
+        ) as response:
+            body = response.read(4097)
+            if len(body) > 4096:
+                return {"forwarded": False, "reason": "response_too_large"}
+
+            result = json.loads(body)
+            if response.status != 200 or result.get("status") != "accepted":
+                return {"forwarded": False, "reason": "receiver_rejected"}
+
+            return {"forwarded": True, "receiver_status": response.status}
+
+    except urllib.error.HTTPError as exc:
+        logging.warning("catalyst_http_error status=%s", exc.code)
+        return {"forwarded": False, "reason": "receiver_http_error"}
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        OSError,
+        ValueError,
+        json.JSONDecodeError,
+    ):
+        logging.warning("catalyst_forwarding_failed")
+        return {"forwarded": False, "reason": "receiver_unavailable"}
 
 def assess_telemetry(data):
     score = 0
@@ -229,8 +283,9 @@ class Handler(BaseHTTPRequestHandler):
                 **assessment,
             }
 
-            # Forwarding failure does not break telemetry assessment.
+            # Reporting failures must not interrupt local security assessment.
             event["event_delivery"] = forward_event(event)
+            event["catalyst_delivery"] = forward_to_catalyst(event)
 
             logging.info("security_assessment %s", json.dumps(event))
             self.send_json(200, event)

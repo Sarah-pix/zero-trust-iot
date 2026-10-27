@@ -1,0 +1,11 @@
+{
+	"deployment": {
+		"name": "iot-event-api",
+		"stack": "java21",
+		"type": "basicio",
+		"env_variables": {}
+	},
+	"execution": {
+		"main": "IotEventApi"
+	}
+}

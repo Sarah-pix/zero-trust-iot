@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "targets": [
+      "iot-event-api",
+      "iot-event-http-api"
+    ],
+    "ignore": [
+      ".output"
+    ],
+    "source": "functions"
+  }
+}
