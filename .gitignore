@@ -48,3 +48,6 @@ __pycache__/
 *.db-wal
 *.db-shm
 *.log
+*.backup
+*.before-*
+*.pre-temp-change
