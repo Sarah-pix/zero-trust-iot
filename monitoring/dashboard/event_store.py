@@ -1,4 +1,13 @@
 import json
+
+def _safe_loads(raw):
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except Exception:
+        return None
+
 import sqlite3
 from pathlib import Path
 
@@ -70,7 +79,7 @@ def get_recent_events(limit=100):
             LIMIT ?
         """, (limit,)).fetchall()
 
-    return [json.loads(row["event_json"]) for row in reversed(rows)]
+    return [e for row in reversed(rows) if (e := _safe_loads(row["event_json"])) is not None]
 
 def get_latest_events_per_device():
     """Return the latest saved assessment for each device."""
@@ -91,7 +100,7 @@ def get_latest_events_per_device():
             ORDER BY device_id
         """).fetchall()
 
-    return [json.loads(row["event_json"]) for row in rows]
+    return [e for row in rows if (e := _safe_loads(row["event_json"])) is not None]
 
 def get_high_risk_events(limit=100):
     """Return the most recent saved HIGH-risk events, including older history."""
@@ -108,5 +117,5 @@ def get_high_risk_events(limit=100):
             LIMIT ?
         """, (limit,)).fetchall()
 
-    return [json.loads(row["event_json"]) for row in reversed(rows)]
+    return [e for row in reversed(rows) if (e := _safe_loads(row["event_json"])) is not None]
 

@@ -1,0 +1,8 @@
+{
+  "quarantine-test-01": {
+    "expected_temp_c": 4.067,
+    "expected_humidity_pct": 62.0,
+    "last_updated_epoch": 1797236702.877847,
+    "drift_strikes": 0
+  }
+}

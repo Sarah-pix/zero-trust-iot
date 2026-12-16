@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: quarantine-enforcer-ingress
+  namespace: seg-iot
+spec:
+  podSelector:
+    matchLabels:
+      app: quarantine-enforcer
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: zero-trust-event-receiver
+      ports:
+        - protocol: TCP
+          port: 8084

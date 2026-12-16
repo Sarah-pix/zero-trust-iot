@@ -84,6 +84,70 @@ def forward_to_catalyst(event):
         logging.warning("catalyst_forwarding_failed")
         return {"forwarded": False, "reason": "receiver_unavailable"}
 
+from collections import deque
+
+
+class DeviceAnomalyDetector:
+    """Lightweight online behavioral & statistical anomaly detector per IoT device."""
+
+    def __init__(self, window_size=30):
+        self.window_size = window_size
+        self.history = {}  # device_id -> deque of (temp, humidity, battery)
+
+    def reset(self, device_id=None):
+        if device_id is None:
+            self.history.clear()
+        else:
+            self.history.pop(device_id, None)
+
+    def evaluate(self, device_id, temp, humidity, battery):
+        if not isinstance(device_id, str) or not device_id.strip():
+            return 0, [], {"anomaly_score": 0.0, "samples": 0}
+
+        buf = self.history.setdefault(device_id, deque(maxlen=self.window_size))
+        extra_score = 0
+        reasons = []
+        z_temp = 0.0
+
+        if len(buf) >= 5:
+            temps = [x[0] for x in buf]
+            mean_t = sum(temps) / len(temps)
+            var_t = sum((x - mean_t) ** 2 for x in temps) / len(temps)
+            std_t = math.sqrt(var_t)
+            if std_t > 0.05:
+                z_temp = abs(temp - mean_t) / std_t
+                if z_temp > 2.8:
+                    extra_score += 25
+                    reasons.append(f"ai_temperature_zscore_anomaly(z={z_temp:.2f})")
+
+        if len(buf) >= 1:
+            prev_t, prev_h, _ = buf[-1]
+            delta_t = abs(temp - prev_t)
+            delta_h = abs(humidity - prev_h)
+
+            if delta_t >= 4.0:
+                extra_score += 25
+                reasons.append(f"ai_rapid_temperature_shift(dt={delta_t:.1f}C)")
+
+            if delta_t >= 3.0 and delta_h == 0.0:
+                extra_score += 20
+                reasons.append("ai_spoofed_sensor_correlation")
+
+        # Only learn from non-extreme readings so attacks don't poison the baseline
+        if extra_score == 0 and -20 <= temp <= 30 and 0 <= humidity <= 100:
+            buf.append((temp, humidity, battery))
+
+        anomaly_score = round(min(1.0, (extra_score / 50.0) + (z_temp / 10.0)), 3)
+        return extra_score, reasons, {
+            "anomaly_score": anomaly_score,
+            "z_score_temp": round(z_temp, 2),
+            "baseline_samples": len(buf),
+        }
+
+
+ANOMALY_DETECTOR = DeviceAnomalyDetector()
+
+
 def assess_telemetry(data):
     score = 0
     reasons = []
@@ -100,7 +164,7 @@ def assess_telemetry(data):
     ):
         score += 40
         reasons.append("invalid_temperature")
-    elif temperature < -20 or temperature > 80:
+    elif temperature < -20 or temperature > 30:
         score += 40
         reasons.append("temperature_out_of_range")
 
@@ -129,6 +193,24 @@ def assess_telemetry(data):
         score += 10
         reasons.append("low_battery")
 
+    ai_details = {"anomaly_score": 0.0, "z_score_temp": 0.0, "baseline_samples": 0}
+    if (
+        not isinstance(temperature, bool)
+        and isinstance(temperature, (int, float))
+        and math.isfinite(temperature)
+        and not isinstance(humidity, bool)
+        and isinstance(humidity, (int, float))
+        and math.isfinite(humidity)
+        and not isinstance(battery, bool)
+        and isinstance(battery, (int, float))
+        and math.isfinite(battery)
+    ):
+        ai_score, ai_reasons, ai_details = ANOMALY_DETECTOR.evaluate(
+            data.get("device_id"), temperature, humidity, battery
+        )
+        score += ai_score
+        reasons.extend(ai_reasons)
+
     level = (
         "HIGH" if score >= 40
         else "MEDIUM" if score >= 20
@@ -140,6 +222,7 @@ def assess_telemetry(data):
         "risk_level": level,
         "reasons": reasons,
         "action": "ALERT" if score >= 20 else "ACCEPT",
+        "ai_anomaly": ai_details,
     }
 
 

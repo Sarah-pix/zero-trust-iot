@@ -1,0 +1,167 @@
+[
+  {
+    "block_index": 1,
+    "block_hash": "d35b0d2c9380dccff66e690811b9cdbf0b56f3bc82ac25b71c18838ccc5a34c4",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-12T18:14:45.799167+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 3,
+    "signers": [
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 2,
+    "block_hash": "89a16d03a9ee902a0f1cbbf5ed223df5998f2aab12da0c0293a90deb7732e4a7",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-12T18:16:14.945471+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 3,
+    "signers": [
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 3,
+    "block_hash": "9552b694bd1e46d8e1014c7b2b1ce380ca771f61b256ed6cfaa31dfa4c4eebd4",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-12T18:17:18.282119+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 3,
+    "signers": [
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 4,
+    "block_hash": "0efdfcbff09adc06244a149600a92a938b9dc34da1d2f3c4c2182adadc93fb55",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-12T18:20:39.671060+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 4,
+    "signers": [
+      "FN1",
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 5,
+    "block_hash": "1f4c0e834036ea3dcbe2feb2cc66d8f9fdcef142035a8c0993389fcfa7ee1879",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-12T18:20:46.100685+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 4,
+    "signers": [
+      "FN1",
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 6,
+    "block_hash": "da51c55b3c6bd087e7adf9dea213e3b33a67b8b77f840de8b43bf366f61f36d6",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-12T18:21:29.697758+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 4,
+    "signers": [
+      "FN1",
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 7,
+    "block_hash": "13e52516d4e2ca4b585b83745a617f75cf78a20291e6f1e4613d4204a38f06c9",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-12T18:25:18.652493+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 3,
+    "signers": [
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 8,
+    "block_hash": "61db5fffd65bc41764260db6c5da2b302f67b3f87f6ecbce71fbc5a8f9d58303",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-12T18:30:06.998774+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 3,
+    "signers": [
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 9,
+    "block_hash": "b9c900645b15b95074d91017479d72a5b0785cd488868bc3bae10b352f24bccb",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-14T06:13:35.188733+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 4,
+    "signers": [
+      "FN1",
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  },
+  {
+    "block_index": 10,
+    "block_hash": "a8818bea23763619399f3528897e4df286ce8c3d5ba46cc68058f1738f6eae3e",
+    "event": "fog_threshold_consensus",
+    "timestamp": "2026-12-14T08:25:05.620258+00:00",
+    "device_id": "quarantine-test-01",
+    "validators_total_n": 4,
+    "threshold_required_t": 3,
+    "valid_shares_count": 4,
+    "signers": [
+      "FN1",
+      "FN2",
+      "FN3",
+      "FN4"
+    ],
+    "consensus": "COMMITTED"
+  }
+]

@@ -1,6 +1,8 @@
 import hmac
 import json
 import logging
+import urllib.request
+import urllib.error
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -85,8 +87,6 @@ def read_and_validate_target(v1):
         raise ValueError("Unexpected target pod name")
     if labels.get("app") != "quarantine-test":
         raise ValueError("Target pod label validation failed")
-    if labels.get("security-state") == "quarantined":
-        raise ValueError("Target pod is already quarantined")
     if pod.status.phase != "Running":
         raise ValueError("Target pod is not Running")
     if not ready:
@@ -117,8 +117,25 @@ def make_decision(event, device_id, risk_level, action, target):
         "kubernetes_changed": False,
         "mode": "READ_ONLY",
     }
+ENFORCER_URL = os.environ.get(
+    "ENFORCER_URL",
+    "http://quarantine-enforcer.seg-iot.svc.cluster.local:8084/event"
+)
+def forward_to_enforcer(event):
+    request = urllib.request.Request(
+        ENFORCER_URL,
+        data=json.dumps(event).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "X-Event-Token": EVENT_TOKEN,
+        },
+        method="POST",
+    )
 
+    with urllib.request.urlopen(request, timeout=5) as response:
+        result = json.loads(response.read().decode("utf-8"))
 
+    return result
 class EventHandler(BaseHTTPRequestHandler):
     v1 = None
 
@@ -174,6 +191,8 @@ class EventHandler(BaseHTTPRequestHandler):
             result = make_decision(
                 event, device_id, risk_level, action, target
             )
+            enforcer_result = forward_to_enforcer(event)
+            result["enforcer_result"] = enforcer_result
 
             logging.info(json.dumps({
                 "event": "security_event_processed",

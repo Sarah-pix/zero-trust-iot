@@ -7,6 +7,11 @@ spec:
   podSelector:
     matchLabels:
       app: iot-sensor-simulator
+    matchExpressions:
+      - key: security-state
+        operator: NotIn
+        values:
+          - quarantined
   policyTypes:
     - Egress
   egress:

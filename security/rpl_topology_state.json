@@ -1,0 +1,37 @@
+{
+  "mobile_sink": {
+    "sink_id": "mobile-sink-01",
+    "current_gateway": "gateway-dock-south",
+    "dio_seq": 109,
+    "authenticated": true
+  },
+  "nodes": {
+    "sensor-relay-01": {
+      "rank": 2,
+      "etx": 1.2,
+      "forwarded": 50,
+      "dropped": 0,
+      "crypto_valid": true,
+      "trust_score": 1.0,
+      "preferred_parent": "mobile-sink-01"
+    },
+    "sensor-relay-02": {
+      "rank": 2,
+      "etx": 1.4,
+      "forwarded": 49,
+      "dropped": 1,
+      "crypto_valid": true,
+      "trust_score": 0.988,
+      "preferred_parent": "mobile-sink-01"
+    },
+    "quarantine-test-01": {
+      "rank": 3,
+      "etx": 1.3,
+      "forwarded": 30,
+      "dropped": 0,
+      "crypto_valid": true,
+      "trust_score": 0.96,
+      "preferred_parent": "sensor-relay-01"
+    }
+  }
+}

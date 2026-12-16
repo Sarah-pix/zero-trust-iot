@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quarantine-enforcer
+  namespace: seg-iot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quarantine-enforcer
+  template:
+    metadata:
+      labels:
+        app: quarantine-enforcer
+    spec:
+      serviceAccountName: quarantine-enforcer
+      automountServiceAccountToken: true
+      containers:
+        - name: enforcer
+          image: docker.io/library/zero-trust-quarantine-enforcer:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8084
+              name: http
+          env:
+            - name: EVENT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: zero-trust-event-token
+                  key: EVENT_TOKEN
+            - name: ENFORCE_QUARANTINE
+              value: "false"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

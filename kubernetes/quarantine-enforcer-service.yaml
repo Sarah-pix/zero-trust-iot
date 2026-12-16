@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: quarantine-enforcer
+  namespace: seg-iot
+spec:
+  selector:
+    app: quarantine-enforcer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8084
+      targetPort: 8084
+  type: ClusterIP

@@ -54,13 +54,13 @@ def build_url_opener(device_id=None):
 DEVICES = [
     {
         "device_id": "iot-sensor-001",
-        "temperature_range": (20.0, 35.0),
+        "temperature_range": (20.0, 29.0),
         "humidity_range": (30.0, 80.0),
         "battery_range": (50, 100),
     },
     {
         "device_id": "quarantine-test-01",
-        "temperature_range": (20.0, 35.0),
+        "temperature_range": (20.0, 29.0),
         "humidity_range": (30.0, 80.0),
         "battery_range": (50, 100),
     },

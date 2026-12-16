@@ -1,0 +1,32 @@
+NAMESPACE      NAME                                           READY   STATUS      RESTARTS         AGE   IP            NODE              NOMINATED NODE   READINESS GATES
+kube-system    coredns-7cfb7bc9c7-rw99f                       1/1     Running     73 (3h4m ago)    21d   10.42.0.116   laptop-3nb66del   <none>           <none>
+kube-system    helm-install-traefik-crd-76764                 0/1     Completed   0                21d   <none>        laptop-3nb66del   <none>           <none>
+kube-system    helm-install-traefik-fvwzm                     0/1     Completed   2 (21d ago)      21d   <none>        laptop-3nb66del   <none>           <none>
+kube-system    local-path-provisioner-77b9867795-jd7rg        1/1     Running     5 (2d6h ago)     21d   10.42.0.114   laptop-3nb66del   <none>           <none>
+kube-system    metrics-server-6dc596dfb8-s5z9x                1/1     Running     85 (7m26s ago)   21d   10.42.0.128   laptop-3nb66del   <none>           <none>
+kube-system    svclb-traefik-ffa56f34-hqdwl                   2/2     Running     10 (2d6h ago)    21d   10.42.0.127   laptop-3nb66del   <none>           <none>
+kube-system    traefik-7c8544f77-7wxjb                        1/1     Running     60 (7m27s ago)   21d   10.42.0.126   laptop-3nb66del   <none>           <none>
+seg-5g-ue      ue-device-5dbfd97fcd-2s74z                     1/1     Running     5 (2d6h ago)     21d   10.42.0.129   laptop-3nb66del   <none>           <none>
+seg-5g-ue      ue-test-client                                 0/1     Completed   0                21d   <none>        laptop-3nb66del   <none>           <none>
+seg-5g-ue      unauthorized-live-test                         0/1     Completed   0                17d   <none>        laptop-3nb66del   <none>           <none>
+seg-5g-ue      unauthorized-network-test                      0/1     Completed   0                17d   <none>        laptop-3nb66del   <none>           <none>
+seg-5g-ue      unauthorized-network-test-3                    0/1     Completed   0                17d   <none>        laptop-3nb66del   <none>           <none>
+seg-admin      admin-client                                   0/1     Completed   0                21d   <none>        laptop-3nb66del   <none>           <none>
+seg-admin      admin-server-d5495d776-w9rm8                   1/1     Running     5 (2d6h ago)     21d   10.42.0.124   laptop-3nb66del   <none>           <none>
+seg-api        api-client                                     0/1     Completed   0                21d   <none>        laptop-3nb66del   <none>           <none>
+seg-api        api-server-56d59596f-hj9xq                     1/1     Running     5 (2d6h ago)     21d   10.42.0.118   laptop-3nb66del   <none>           <none>
+seg-app        app-client                                     0/1     Completed   0                21d   <none>        laptop-3nb66del   <none>           <none>
+seg-app        app-server-85b7864cc6-fkd96                    1/1     Running     5 (2d6h ago)     21d   10.42.0.130   laptop-3nb66del   <none>           <none>
+seg-app        telemetry-receiver-7bd48dbdb9-4wfrd            1/1     Running     5 (2d6h ago)     13d   10.42.0.121   laptop-3nb66del   <none>           <none>
+seg-db         database-55b8dcdf44-29v2g                      1/1     Running     5 (2d6h ago)     21d   10.42.0.122   laptop-3nb66del   <none>           <none>
+seg-iot        iot-device-559975749b-pndnf                    1/1     Running     3 (2d23h ago)    21d   10.42.0.131   laptop-3nb66del   <none>           <none>
+seg-iot        iot-sensor-simulator-54c9dfc966-4xknh          1/1     Running     3 (2d23h ago)    13d   10.42.0.120   laptop-3nb66del   <none>           <none>
+seg-iot        quarantine-controller-5599c9d6df-wm78f         1/1     Running     5 (2d6h ago)     18d   10.42.0.123   laptop-3nb66del   <none>           <none>
+seg-iot        quarantine-test                                1/1     Running     0                25h   10.42.0.134   laptop-3nb66del   <none>           <none>
+seg-iot        test-client                                    0/1     Completed   0                21d   <none>        laptop-3nb66del   <none>           <none>
+seg-iot        zero-trust-event-receiver-84df9768f9-z7qd8     1/1     Running     2 (3h4m ago)     44h   10.42.0.132   laptop-3nb66del   <none>           <none>
+seg-security   security-client                                0/1     Completed   0                21d   <none>        laptop-3nb66del   <none>           <none>
+seg-security   security-monitor-97579f548-zm8ll               1/1     Running     3 (2d23h ago)    21d   10.42.0.117   laptop-3nb66del   <none>           <none>
+seg-security   zero-trust-security-monitor-784f8c9c98-tb2n8   1/1     Running     3 (3h1m ago)     21h   10.42.0.137   laptop-3nb66del   <none>           <none>
+seg-web        web-client                                     0/1     Completed   0                21d   <none>        laptop-3nb66del   <none>           <none>
+seg-web        web-server-597766745f-cgnxf                    1/1     Running     5 (2d6h ago)     21d   10.42.0.115   laptop-3nb66del   <none>           <none>

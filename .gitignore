@@ -38,3 +38,13 @@ monitoring/dashboard/*.db-journal
 
 # Local ESP32 configuration; never commit Wi-Fi credentials
 /firmware/include/device_config.h
+
+# Local runtime & environment files
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.log

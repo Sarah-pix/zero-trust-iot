@@ -1,0 +1,57 @@
+{
+  "policies": [
+    {
+      "id": "ABAC-01-TELEMETRY-INGEST",
+      "description": "Allow telemetry submission only for verified cold-chain sensors in SAFE state with LOW/MEDIUM risk",
+      "action": "SUBMIT_TELEMETRY",
+      "target_segment": "seg-telemetry",
+      "rules": {
+        "subject.device_type": [
+          "cold-chain-sensor"
+        ],
+        "subject.security_state": [
+          "SAFE"
+        ],
+        "env.risk_level": [
+          "LOW",
+          "MEDIUM"
+        ]
+      }
+    },
+    {
+      "id": "ABAC-02-JIT-MAINTENANCE",
+      "description": "Allow cross-segment diagnostics only when SAFE, LOW risk, and JIT access is granted",
+      "action": "CROSS_SEGMENT_ACCESS",
+      "target_segment": "seg-maintenance",
+      "rules": {
+        "subject.security_state": [
+          "SAFE"
+        ],
+        "subject.jit_access": [
+          "granted"
+        ],
+        "env.risk_level": [
+          "LOW"
+        ]
+      }
+    },
+    {
+      "id": "ABAC-03-QUARANTINE-OVERRIDE",
+      "description": "Deny all actions if device is quarantined or AI risk is HIGH",
+      "effect": "DENY",
+      "rules": {
+        "any_of": {
+          "subject.security_state": [
+            "quarantined"
+          ],
+          "env.risk_level": [
+            "HIGH"
+          ],
+          "subject.rpl_trusted": [
+            false
+          ]
+        }
+      }
+    }
+  ]
+}

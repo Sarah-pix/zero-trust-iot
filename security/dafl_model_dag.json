@@ -1,0 +1,65 @@
+[
+  {
+    "vertex_id": "af8596ffef3d1e13",
+    "timestamp": "2026-12-12T18:14:45.959858+00:00",
+    "node_id": "sensor-relay-01",
+    "parents": [
+      "GENESIS"
+    ],
+    "weights": {
+      "temp_mean": 4.05,
+      "temp_std": 0.35
+    }
+  },
+  {
+    "vertex_id": "31fe57b93d1286d1",
+    "timestamp": "2026-12-12T18:16:15.175387+00:00",
+    "node_id": "sensor-relay-01",
+    "parents": [
+      "af8596ffef3d1e13"
+    ],
+    "weights": {
+      "temp_mean": 4.05,
+      "temp_std": 0.35
+    }
+  },
+  {
+    "vertex_id": "61499e2f8a2fbbda",
+    "timestamp": "2026-12-12T18:17:18.463406+00:00",
+    "node_id": "sensor-relay-01",
+    "parents": [
+      "af8596ffef3d1e13",
+      "31fe57b93d1286d1"
+    ],
+    "weights": {
+      "temp_mean": 4.05,
+      "temp_std": 0.35
+    }
+  },
+  {
+    "vertex_id": "6cdb4d2191f582dc",
+    "timestamp": "2026-12-12T18:25:18.791501+00:00",
+    "node_id": "sensor-relay-01",
+    "parents": [
+      "31fe57b93d1286d1",
+      "61499e2f8a2fbbda"
+    ],
+    "weights": {
+      "temp_mean": 4.05,
+      "temp_std": 0.35
+    }
+  },
+  {
+    "vertex_id": "0691aa14f069b9ee",
+    "timestamp": "2026-12-12T18:30:07.390984+00:00",
+    "node_id": "sensor-relay-01",
+    "parents": [
+      "61499e2f8a2fbbda",
+      "6cdb4d2191f582dc"
+    ],
+    "weights": {
+      "temp_mean": 4.05,
+      "temp_std": 0.35
+    }
+  }
+]

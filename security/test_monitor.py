@@ -51,6 +51,16 @@ class TelemetryAssessmentTests(unittest.TestCase):
         self.assertEqual(result["risk_score"], 40)
         self.assertIn("invalid_temperature", result["reasons"])
 
+    def test_temperature_at_30_is_not_flagged(self):
+        result = assess_telemetry(reading(temperature=30))
+        self.assertNotIn("temperature_out_of_range", result["reasons"])
+        self.assertEqual(result["risk_score"], 0)
 
+    def test_temperature_above_30_triggers_alert(self):
+        result = assess_telemetry(reading(temperature=30.1))
+        self.assertIn("temperature_out_of_range", result["reasons"])
+        self.assertEqual(result["risk_score"], 40)
+        self.assertEqual(result["risk_level"], "HIGH")
+        self.assertEqual(result["action"], "ALERT")
 if __name__ == "__main__":
     unittest.main()

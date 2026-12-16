@@ -12,6 +12,9 @@ def evaluate_access(
     allowed_segments,
     last_verified=None,
     assessment_available=True,
+    ai_anomaly_score=0.0,
+    recent_high_risk_count=0,
+    is_quarantined=False,
 ):
     """Return an access decision without changing Kubernetes resources."""
 
@@ -111,24 +114,54 @@ def evaluate_access(
             "mode": "READ_ONLY",
         }
 
-    # Apply the existing risk thresholds.
-    if risk_score >= 70:
+    # Dynamic Zero Trust context evaluation
+    ai_penalty = 0
+    if isinstance(ai_anomaly_score, (int, float)) and not isinstance(ai_anomaly_score, bool):
+        clamped_ai = max(0.0, min(1.0, float(ai_anomaly_score)))
+        ai_penalty = int(round(clamped_ai * 25))
+
+    history_penalty = 0
+    if isinstance(recent_high_risk_count, int) and not isinstance(recent_high_risk_count, bool):
+        history_penalty = min(30, max(0, recent_high_risk_count) * 10)
+
+    trust_score = max(0, min(100, 100 - int(risk_score) - ai_penalty - history_penalty))
+
+    if is_quarantined:
+        trust_score = 0
+        decision = "DENY"
+        reasons.append("device_currently_quarantined")
+    elif risk_score >= 70:
         decision = "DENY"
         reasons.append("risk_critical")
-
     elif risk_score >= 40:
         decision = "RESTRICT"
         reasons.append("risk_elevated")
-
+    elif trust_score < 60:
+        decision = "RESTRICT"
+        reasons.append("dynamic_trust_degraded")
     else:
         decision = "ALLOW"
         reasons.append("identity_and_segment_approved")
+
+    if ai_penalty >= 15:
+        reasons.append("ai_behavioral_drift_penalty")
+    if history_penalty >= 10:
+        reasons.append("repeat_high_risk_history")
+
+    if decision == "DENY":
+        recommended_action = "TRIGGER_QUARANTINE"
+    elif decision == "RESTRICT":
+        recommended_action = "STEP_UP_CHALLENGE" if ai_penalty >= 15 else "RATE_LIMIT_SEGMENT"
+    else:
+        recommended_action = "ALLOW_FULL_ACCESS"
 
     return {
         "device_id": device_id,
         "requested_segment": requested_segment,
         "risk_score": risk_score,
+        "trust_score": trust_score,
         "decision": decision,
+        "recommended_action": recommended_action,
         "reasons": reasons,
         "policy_changed": False,
         "mode": "READ_ONLY",
