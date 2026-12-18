@@ -1,0 +1,35 @@
+{
+  "title": "Zero Trust Private 5G & IoT — Live SOC",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Verified Packets (Total)",
+      "targets": [{ "expr": "zt_packets_verified_total" }],
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Quarantines Triggered",
+      "targets": [{ "expr": "zt_quarantines_triggered_total" }],
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Replay Attacks Blocked",
+      "targets": [{ "expr": "zt_replay_blocked_total" }],
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Last Verification Latency (ms)",
+      "targets": [{ "expr": "zt_last_verify_latency_ms" }],
+      "gridPos": { "h": 8, "w": 18, "x": 0, "y": 6 }
+    }
+  ]
+}
