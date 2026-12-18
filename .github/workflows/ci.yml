@@ -24,7 +24,7 @@ jobs:
           pip install numpy scikit-learn
 
       - name: Run Phase 1-6 Advanced Module Tests
-        run: python -m unittest tests/test_advanced_modules.py -v
+        run: python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Run Multi-Vector Attack Simulator
         run: python -m security.attack_simulator
