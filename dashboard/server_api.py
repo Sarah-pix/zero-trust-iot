@@ -7,6 +7,9 @@ from dashboard.api_extensions import DashboardDataAggregator, RoleBasedAccessCon
 from iot.device_registry import IoTDeviceRegistry
 from iot.digital_twin import IoTDigitalTwin
 from security.brute_force import BruteForceDetector
+from security.syslog_sink import SyslogSink
+from security.threat_intel import Indicator, ThreatIntelStore
+from security.zt_engine import UnifiedZeroTrustEngine
 from security.correlator import SecurityEventCorrelator
 from security.incident_reporter import IncidentComplianceReporter
 from security.metrics_exporter import ZeroTrustMetricsExporter
@@ -39,9 +42,6 @@ class ZeroTrustControlPlane:
         self.registry.register("iot-sensor-001", namespace="seg-iot", firmware_version="1.2.0", location="Lab-A")
         self.registry.transition("iot-sensor-001", "ACTIVE")
         self.twins["iot-sensor-001"] = IoTDigitalTwin("iot-sensor-001", expected_temp=25.0, expected_fw="1.2.0")
-        from security.syslog_sink import SyslogSink
-from security.threat_intel import Indicator, ThreatIntelStore
-from security.zt_engine import UnifiedZeroTrustEngine
         self.engine_lock = threading.Lock()
         self.zt_engine = UnifiedZeroTrustEngine({"iot-sensor-001": b"demo-shared-secret"}, audit_db=":memory:")
         self.last_nonce = "n-init"
@@ -163,7 +163,6 @@ class ZeroTrustAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(403, auth)
                 return
             import hashlib, hmac, time
-            from security.zt_engine import UnifiedZeroTrustEngine
             mode = payload.get("mode", "normal")
             dev = payload.get("device_id", "iot-sensor-001")
             secret = b"demo-shared-secret"
