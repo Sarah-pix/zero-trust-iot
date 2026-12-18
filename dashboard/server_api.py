@@ -206,4 +206,5 @@ class ZeroTrustAPIHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     host, port = "127.0.0.1", 8088
     print(f"Zero Trust Control Plane API running on http://{host}:{port}")
+    HTTPServer.allow_reuse_address = True
     HTTPServer((host, port), ZeroTrustAPIHandler).serve_forever()
