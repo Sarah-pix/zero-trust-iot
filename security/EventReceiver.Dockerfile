@@ -6,6 +6,7 @@ WORKDIR /app
 RUN pip install --no-cache-dir kubernetes==32.0.1
 
 COPY event_receiver.py .
+COPY identity_verifier.py .
 COPY device_registry.json .
 
 EXPOSE 8083
