@@ -49,7 +49,7 @@ def validate_event(event, registry):
         raise ValueError("Invalid risk_level")
     if action not in {"ACCEPT", "ALERT"}:
         raise ValueError("Invalid action")
-    if (risk_level == "HIGH") != (action == "ALERT"):
+    if (risk_level in {"MEDIUM", "HIGH"}) != (action == "ALERT"):
         raise ValueError("Inconsistent assessment")
 
     device = registry.get(device_id)
