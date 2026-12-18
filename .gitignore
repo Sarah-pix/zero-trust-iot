@@ -55,3 +55,4 @@ __pycache__/
 identity_verify_latency.csv
 containment_latency.csv
 latency_comparison.png
+latency_comparison.png
