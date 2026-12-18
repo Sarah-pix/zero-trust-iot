@@ -91,7 +91,6 @@ class ZeroTrustAPIHandler(BaseHTTPRequestHandler):
         role = self.headers.get("X-Role", "viewer")
 
         if self.path.startswith("/api/v1/threat-intel/lookup"):
-            from urllib.parse import parse_qs, urlparse
             qs = parse_qs(urlparse(self.path).query)
             kind = qs.get("kind", ["ip"])[0]
             value = qs.get("value", [""])[0]
