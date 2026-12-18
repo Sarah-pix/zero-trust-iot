@@ -80,6 +80,12 @@
     details.lab summary { cursor: pointer; font-size: 12px; color: var(--muted); }
     .lab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
     pre.lab-out { margin-top: 10px; background: #050912; border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 160px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
+  
+    .dir-pill { display:inline-block; padding:3px 8px; border-radius:6px; background:#0d2236; border:1px solid #1e3f5c; color:#7dd3fc; font-size:11px; font-weight:600; margin:2px 0; }
+    .rule-box { background:#071321; border-left:3px solid #22d3ee; border-radius:6px; padding:7px 10px; line-height:1.45; }
+    .rule-head { font-size:10px; font-weight:700; letter-spacing:.08em; color:#5eead4; text-transform:uppercase; margin-bottom:2px; }
+    .rule-meta { color:#cbd5e1; font-size:11px; }
+
   </style>
 </head>
 <body>
@@ -303,23 +309,41 @@
           </tr>
         `).join("") || `<tr><td colspan="7" class="muted">No decisions in snapshot</td></tr>`;
 
-        const policies = snap.network_policies_list || nodes.map(n => ({
-          namespace: n.id,
-          policy: `${n.id}-default-deny`,
-          selector: "All pods",
-          direction: "Ingress / Egress",
-          rules: `Score ${n.score ?? 100} (${n.status || "HEALTHY"})`
-        }));
-        document.getElementById("policies-chip").textContent = `${policies.length} policies`;
-        document.getElementById("policies-rows").innerHTML = policies.map(p => `
-          <tr>
-            <td>${p.namespace}</td>
-            <td>${p.policy}</td>
-            <td>${p.selector}</td>
-            <td>${p.direction}</td>
-            <td>${p.rules}</td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" class="muted">No policies in snapshot</td></tr>`;
+        const fallbackPolicies = [
+          { namespace: "seg-5g-ue", policy: "ue-allow-dns", selector: "All pods", dirs: ["Egress"], kind: "EGRESS", target: "Namespace: kube-system", ports: "UDP/53, TCP/53" },
+          { namespace: "seg-5g-ue", policy: "ue-default-deny", selector: "All pods", dirs: ["Ingress", "Egress"], kind: "", target: "No allow rules", ports: "" },
+          { namespace: "seg-5g-ue", policy: "ue-egress-to-app", selector: "security-status notin quarantine", dirs: ["Egress"], kind: "EGRESS", target: "Namespace: seg-app", ports: "TCP/80" },
+          { namespace: "seg-5g-ue", policy: "ue-quarantine", selector: "security-status = quarantine", dirs: ["Ingress", "Egress"], kind: "", target: "No allow rules", ports: "" }
+        ];
+        const policies = Array.isArray(snap.network_policies_list) && snap.network_policies_list.length
+          ? snap.network_policies_list
+          : (nodes.length ? nodes.map(n => ({
+              namespace: n.id,
+              policy: `${n.id}-default-deny`,
+              selector: "All pods",
+              dirs: ["Ingress", "Egress"],
+              kind: "POLICY",
+              target: `Segment health: ${n.status || "HEALTHY"}`,
+              ports: `Score ${n.score ?? 100}`
+            })) : fallbackPolicies);
+        const totalPolicyCount = snap.network_policies ?? snap.topology?.policy_count ?? policies.length;
+        document.getElementById("policies-chip").textContent = `${totalPolicyCount} policies`;
+        document.getElementById("policies-rows").innerHTML = policies.map(p => {
+          const dirs = Array.isArray(p.dirs) ? p.dirs : String(p.direction || "Ingress / Egress").split("/").map(s => s.trim());
+          const dirHtml = dirs.map(d => `<div class="dir-pill">${d}</div>`).join("");
+          const rulesHtml = p.kind
+            ? `<div class="rule-box"><div class="rule-head">${p.kind}</div><div class="rule-meta">Destination / source: ${p.target || "-"}</div>${p.ports ? `<div class="rule-meta">Ports: ${p.ports}</div>` : ""}</div>`
+            : `<span class="muted">${p.rules || p.target || "No allow rules"}</span>`;
+          return `
+            <tr>
+              <td><a href="#" onclick="return false;" style="color:#38bdf8;text-decoration:none;font-weight:600;">${p.namespace}</a></td>
+              <td style="font-weight:600;">${p.policy}</td>
+              <td>${p.selector}</td>
+              <td>${dirHtml}</td>
+              <td>${rulesHtml}</td>
+            </tr>
+          `;
+        }).join("");
 
         renderEvents();
         document.getElementById("updated-text").textContent = `Updated ${new Date().toLocaleTimeString()} · auto-refresh every 5 seconds`;
