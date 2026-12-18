@@ -1,3 +1,4 @@
+import threading
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -39,6 +40,7 @@ class ZeroTrustControlPlane:
         self.registry.transition("iot-sensor-001", "ACTIVE")
         self.twins["iot-sensor-001"] = IoTDigitalTwin("iot-sensor-001", expected_temp=25.0, expected_fw="1.2.0")
         from security.zt_engine import UnifiedZeroTrustEngine
+        self.engine_lock = threading.Lock()
         self.zt_engine = UnifiedZeroTrustEngine({"iot-sensor-001": b"demo-shared-secret"}, audit_db=":memory:")
         self.last_nonce = "n-init"
 
@@ -166,17 +168,21 @@ class ZeroTrustAPIHandler(BaseHTTPRequestHandler):
             now = time.time()
 
             if mode == "replay":
-                res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, CONTROL_PLANE.last_nonce, 25.0, 50.0, 90.0, 5.0)
+                with CONTROL_PLANE.engine_lock:
+                    res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, CONTROL_PLANE.last_nonce, 25.0, 50.0, 90.0, 5.0)
             elif mode == "spoof":
-                res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, "bad-hmac", now, f"n-{now}", 25.0, 50.0, 90.0, 5.0)
+                with CONTROL_PLANE.engine_lock:
+                    res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, "bad-hmac", now, f"n-{now}", 25.0, 50.0, 90.0, 5.0)
             elif mode == "ai_burst":
                 nonce = f"n-{now}"
                 CONTROL_PLANE.last_nonce = nonce
-                res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, nonce, 82.0, 8.0, 12.0, 0.05)
+                with CONTROL_PLANE.engine_lock:
+                    res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, nonce, 82.0, 8.0, 12.0, 0.05)
             else:
                 nonce = f"n-{now}"
                 CONTROL_PLANE.last_nonce = nonce
-                res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, nonce, 25.1, 49.8, 90.0, 5.0)
+                with CONTROL_PLANE.engine_lock:
+                    res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, nonce, 25.1, 49.8, 90.0, 5.0)
 
             if res["action"] == "QUARANTINE":
                 CONTROL_PLANE.trust.record_event(dev, "AI_ANOMALY_HIGH" if mode == "ai_burst" else "REPLAY_DETECTED")

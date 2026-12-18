@@ -2,7 +2,7 @@ import hashlib, json, sqlite3, time
 
 class TamperEvidentAuditLog:
     def __init__(self, db_path: str = "security/audit_chain.db"):
-        self.conn = sqlite3.connect(db_path)
+        self.conn = sqlite3.connect(db_path, check_same_thread=False)
         self.conn.execute("""
             CREATE TABLE IF NOT EXISTS audit_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
