@@ -38,6 +38,9 @@ class ZeroTrustControlPlane:
         self.registry.register("iot-sensor-001", namespace="seg-iot", firmware_version="1.2.0", location="Lab-A")
         self.registry.transition("iot-sensor-001", "ACTIVE")
         self.twins["iot-sensor-001"] = IoTDigitalTwin("iot-sensor-001", expected_temp=25.0, expected_fw="1.2.0")
+        from security.zt_engine import UnifiedZeroTrustEngine
+        self.zt_engine = UnifiedZeroTrustEngine({"iot-sensor-001": b"demo-shared-secret"}, audit_db=":memory:")
+        self.last_nonce = "n-init"
 
     def get_snapshot(self) -> dict:
         scores = self.segment_monitor.segment_scores()
@@ -180,6 +183,10 @@ class ZeroTrustAPIHandler(BaseHTTPRequestHandler):
                 CONTROL_PLANE.registry.transition(dev, "QUARANTINED")
                 CONTROL_PLANE.dashboard.push_notification("CRITICAL", f"{mode.upper()} blocked ({res['total_ms']} ms): {res['reason']}", dev)
                 CONTROL_PLANE.metrics.record("zt_quarantines_triggered_total", 1, latency_ms=res["total_ms"])
+                if mode == "replay":
+                    CONTROL_PLANE.metrics.record("zt_replay_blocked_total", 1)
+                elif mode == "ai_burst":
+                    CONTROL_PLANE.metrics.record("zt_ai_anomalies_total", 1)
             else:
                 CONTROL_PLANE.trust.record_event(dev, "CLEAN")
                 CONTROL_PLANE.metrics.record("zt_packets_verified_total", 1, latency_ms=res["total_ms"])
