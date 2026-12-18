@@ -25,15 +25,20 @@ class ControlPlaneAPITest(unittest.TestCase):
 
     def _req(self, path: str, method: str = "GET", role: str = "viewer", payload: dict | None = None):
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
-        headers = {"X-Role": role}
+        headers = {"X-Role": role, "Connection": "close"}
         if data is not None:
             headers["Content-Type"] = "application/json"
-        req = urllib.request.Request(f"{self.base_url}{path}", data=data, headers=headers, method=method)
-        try:
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                return resp.status, resp.read().decode("utf-8")
-        except urllib.error.HTTPError as exc:
-            return exc.code, exc.read().decode("utf-8")
+
+        for attempt in range(2):
+            req = urllib.request.Request(f"{self.base_url}{path}", data=data, headers=headers, method=method)
+            try:
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    return resp.status, resp.read().decode("utf-8")
+            except urllib.error.HTTPError as exc:
+                return exc.code, exc.read().decode("utf-8")
+            except http.client.RemoteDisconnected if "http" in globals() else urllib.error.URLError:
+                if attempt == 1:
+                    raise
 
     def test_ui_and_metrics(self):
         status, html = self._req("/")
@@ -73,12 +78,6 @@ class ControlPlaneAPITest(unittest.TestCase):
         reset_status, _ = self._req("/api/v1/admin/reset", method="POST", role="admin")
         self.assertEqual(reset_status, 200)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
-
-class TelemetryEngineAPITest(ControlPlaneAPITest):
     def test_telemetry_replay_and_ai_burst_counters(self):
         norm_status, norm_body = self._req(
             "/api/v1/simulate/telemetry",
@@ -112,3 +111,7 @@ class TelemetryEngineAPITest(ControlPlaneAPITest):
         self.assertIn("zt_replay_blocked_total", metrics_text)
         self.assertIn("zt_ai_anomalies_total", metrics_text)
         self.assertIn("zt_quarantines_triggered_total", metrics_text)
+
+
+if __name__ == "__main__":
+    unittest.main()
