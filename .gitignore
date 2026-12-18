@@ -53,3 +53,5 @@ __pycache__/
 *.pre-temp-change
 *:Zone.Identifier
 identity_verify_latency.csv
+containment_latency.csv
+latency_comparison.png
