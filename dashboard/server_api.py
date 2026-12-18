@@ -39,10 +39,17 @@ class ZeroTrustControlPlane:
         self.registry.register("iot-sensor-001", namespace="seg-iot", firmware_version="1.2.0", location="Lab-A")
         self.registry.transition("iot-sensor-001", "ACTIVE")
         self.twins["iot-sensor-001"] = IoTDigitalTwin("iot-sensor-001", expected_temp=25.0, expected_fw="1.2.0")
-        from security.zt_engine import UnifiedZeroTrustEngine
+        from security.syslog_sink import SyslogSink
+from security.threat_intel import Indicator, ThreatIntelStore
+from security.zt_engine import UnifiedZeroTrustEngine
         self.engine_lock = threading.Lock()
         self.zt_engine = UnifiedZeroTrustEngine({"iot-sensor-001": b"demo-shared-secret"}, audit_db=":memory:")
         self.last_nonce = "n-init"
+        self.threat_intel = ThreatIntelStore([
+            Indicator("ip", "10.99.0.5", "high", "lab-feed"),
+            Indicator("device", "rogue-node-99", "critical", "lab-feed"),
+        ])
+        self.syslog = SyslogSink(fallback_path="logs/zt_syslog.jsonl")
 
     def get_snapshot(self) -> dict:
         scores = self.segment_monitor.segment_scores()

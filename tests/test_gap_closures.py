@@ -33,3 +33,27 @@ class GapClosuresTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThreatIntelEndpointTest(unittest.TestCase):
+def test_lookup_endpoint(self):
+    import json
+    import threading
+    import urllib.request
+    from http.server import HTTPServer
+    from dashboard.server_api import ZeroTrustAPIHandler
+
+    HTTPServer.allow_reuse_address = True
+    server = HTTPServer(("127.0.0.1", 0), ZeroTrustAPIHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{port}/api/v1/threat-intel/lookup?kind=ip&value=10.99.0.5"
+        with urllib.request.urlopen(url, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        self.assertTrue(data["matched"])
+        self.assertEqual(data["indicator"]["severity"], "high")
+    finally:
+        server.shutdown()
+        server.server_close()
