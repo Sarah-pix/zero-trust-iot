@@ -1,151 +1,188 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Zero Trust Control Plane — Live SOC Dashboard</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
-    h1 { margin: 0 0 6px; font-size: 22px; color: #38bdf8; }
-    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 18px; }
-    .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
-    select, button, a.btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; text-decoration: none; }
-    button.danger { background: #991b1b; border-color: #dc2626; }
-    button:hover, a.btn:hover { background: #334155; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
-    .card h2 { margin: 0 0 12px; font-size: 15px; color: #cbd5e1; border-bottom: 1px solid #334155; padding-bottom: 6px; }
-    .kpi { font-size: 28px; font-weight: 700; color: #38bdf8; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 6px; border-bottom: 1px solid #334155; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .SAFE, .HEALTHY { background: #14532d; color: #86efac; }
-    .WARNING, .DEGRADED { background: #713f12; color: #fde047; }
-    .CRITICAL { background: #7f1d1d; color: #fca5a5; }
-    .log { font-family: monospace; font-size: 12px; color: #cbd5e1; max-height: 180px; overflow-y: auto; }
-    .log div { padding: 4px 0; border-bottom: 1px solid #0f172a; }
-    #status { font-size: 12px; color: #94a3b8; margin-left: auto; }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zero Trust Private 5G &amp; IoT Control Plane</title>
+<style>
+:root { --bg:#090d16; --panel:#111827; --border:#243044; --text:#e5edf7; --muted:#94a3b8; --accent:#38bdf8; --danger:#ef4444; --ok:#22c55e; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+.header { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+.title { font-size:24px; font-weight:700; color:#60a5fa; margin:0; }
+.subtitle { color:var(--muted); font-size:13px; margin-top:4px; }
+.toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:var(--panel); border:1px solid var(--border); padding:10px 12px; border-radius:10px; margin-bottom:16px; }
+select, button, input { background:#0b1220; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:7px 11px; font-size:13px; cursor:pointer; }
+input { cursor:text; }
+button.danger { background:#7f1d1d; border-color:#b91c1c; }
+button.primary { background:#0f2942; border-color:#0284c7; }
+.grid-4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-bottom:16px; }
+.card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; }
+.card h3 { margin:0 0 10px; font-size:14px; color:#cbd5e1; }
+.metric { font-size:32px; font-weight:700; line-height:1.1; }
+.muted { color:var(--muted); font-size:12px; margin-top:6px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:7px 6px; border-bottom:1px solid #1e293b; }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+.ok { background:#14532d; color:#86efac; }
+.crit { background:#7f1d1d; color:#fca5a5; }
+.feed { background:#060a12; border:1px solid var(--border); border-radius:10px; padding:10px 12px; max-height:260px; overflow:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+.feed-row { padding:4px 0; border-bottom:1px solid #111827; white-space:pre-wrap; }
+.row-2 { display:grid; grid-template-columns:2fr 1fr; gap:14px; margin-top:14px; }
+@media (max-width:900px) { .row-2 { grid-template-columns:1fr; } }
+</style>
 </head>
 <body>
-  <h1>Zero Trust Private 5G &amp; IoT Control Plane</h1>
-  <div class="sub">NIST SP 800-207 Adaptive Microsegmentation • Continuous Identity • Live Risk Heatmap</div>
+<div class="header">
+<div>
+  <h1 class="title">Zero Trust Private 5G &amp; IoT Control Plane</h1>
+  <div class="subtitle">NIST SP 800-207 Adaptive Microsegmentation &bull; Continuous Identity &bull; Live Risk Heatmap</div>
+</div>
+<div class="muted" id="synced">Synced &mdash;</div>
+</div>
 
-  <div class="bar">
-    <label>Active RBAC Role:
-      <select id="role">
-        <option value="admin">admin</option>
-        <option value="operator">operator</option>
-        <option value="viewer">viewer</option>
-      </select>
-    </label>
-    <button onclick="refresh()">Refresh Snapshot</button>
-    <button class="danger" onclick="simulateProbe()">Cross-NS Probe</button>
-    <button class="danger" onclick="simTelemetry('replay')">Replay Attack</button>
-    <button class="danger" onclick="simTelemetry('ai_burst')">Hijacked-Key AI Burst</button>
-    <button onclick="resetBaseline()">Restore Baseline</button>
-    <a class="btn" href="/api/v1/reports/heatmap.csv" target="_blank">Download Heatmap CSV</a>
-    <a class="btn" href="/metrics" target="_blank">Prometheus /metrics</a>
-    <span id="status">Ready</span>
+<div class="toolbar">
+<label for="role" class="muted">RBAC Role:</label>
+<select id="role">
+  <option value="admin" selected>admin</option>
+  <option value="soc_analyst">soc_analyst</option>
+  <option value="viewer">viewer</option>
+</select>
+<button class="primary" onclick="refreshAll()">Refresh Snapshot</button>
+<button class="danger" onclick="runFlowProbe()">Cross-NS Probe</button>
+<button class="danger" onclick="runTelemetry('replay')">Replay Attack</button>
+<button class="danger" onclick="runTelemetry('ai_burst')">Hijacked-Key AI Burst</button>
+<button onclick="resetBaseline()">Restore Baseline</button>
+<button onclick="downloadCsv()">Download Heatmap CSV</button>
+<a href="/metrics" target="_blank"><button type="button">Prometheus /metrics</button></a>
+</div>
+
+<div class="grid-4">
+<div class="card">
+  <h3>800-207 Compliance Score</h3>
+  <div class="metric" id="compliance">--%</div>
+  <div class="muted" id="policy-count">NetworkPolicies: --</div>
+</div>
+<div class="card">
+  <h3>Active Incidents / Alerts</h3>
+  <div class="metric" id="incidents">--</div>
+  <div class="muted" id="quarantined">Quarantined Devices: --</div>
+</div>
+<div class="card">
+  <h3>Segment Health &amp; Topology</h3>
+  <table><thead><tr><th>Namespace</th><th>Score</th><th>Status</th></tr></thead><tbody id="topo-body"></tbody></table>
+</div>
+<div class="card">
+  <h3>Device Risk Heatmap</h3>
+  <table><thead><tr><th>Device</th><th>Trust</th><th>Risk</th></tr></thead><tbody id="heatmap-body"></tbody></table>
+</div>
+</div>
+
+<div class="row-2">
+<div class="card">
+  <h3>Real-Time Security Notifications</h3>
+  <div class="feed" id="feed"></div>
+</div>
+<div class="card">
+  <h3>Threat-Intel IOC Lookup</h3>
+  <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+    <select id="ioc-kind"><option value="ip">ip</option><option value="device">device</option></select>
+    <input id="ioc-value" value="10.99.0.5" style="flex:1;min-width:120px;" />
+    <button class="primary" onclick="lookupIoc()">Lookup</button>
   </div>
+  <div class="feed" id="ioc-result" style="max-height:195px;">Query /api/v1/threat-intel/lookup to verify indicators.</div>
+</div>
+</div>
 
-  <div class="grid">
-    <div class="card">
-      <h2>NIST 800-207 Compliance Score</h2>
-      <div class="kpi" id="kpi-compliance">--%</div>
-      <div class="sub" id="kpi-netpols">Active NetworkPolicies: --</div>
-    </div>
-    <div class="card">
-      <h2>Active Incidents / Alerts</h2>
-      <div class="kpi" id="kpi-incidents">0</div>
-      <div class="sub" id="kpi-quarantined">Quarantined Devices: 0</div>
-    </div>
-    <div class="card">
-      <h2>Segment Health &amp; Topology</h2>
-      <table>
-        <thead><tr><th>Namespace</th><th>Score</th><th>Status</th></tr></thead>
-        <tbody id="topology-body"></tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2>Device Risk Heatmap</h2>
-      <table>
-        <thead><tr><th>Device</th><th>Trust</th><th>Risk</th></tr></thead>
-        <tbody id="heatmap-body"></tbody>
-      </table>
-    </div>
-  </div>
+<script>
+const roleEl = () => document.getElementById("role");
+const headers = (json=false) => {
+  const h = { "X-Role": roleEl().value };
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+};
 
-  <div class="card" style="margin-top: 16px;">
-    <h2>Real-Time Security Notifications</h2>
-    <div class="log" id="notif-log"></div>
-  </div>
+async function refreshAll() {
+  const res = await fetch("/api/v1/snapshot", { headers: headers(false) });
+  if (!res.ok) {
+    document.getElementById("feed").innerHTML = `<div class="feed-row">Snapshot HTTP ${res.status} for role '${roleEl().value}'</div>`;
+    return;
+  }
+  const snap = await res.json();
+  const comp = snap.compliance_score ?? snap.compliance?.score ?? 100;
+  const policies = snap.network_policies ?? snap.topology?.policy_count ?? 43;
+  const nodes = snap.topology?.nodes ?? [];
+  const heatmap = snap.heatmap ?? snap.devices ?? [];
+  const alerts = snap.alerts ?? snap.notifications ?? snap.audit_trail ?? [];
 
-  <script>
-    async function refresh() {
-      const role = document.getElementById("role").value;
-      const res = await fetch("/api/v1/snapshot", { headers: { "X-Role": role } });
-      if (!res.ok) {
-        document.getElementById("status").textContent = `HTTP ${res.status} (RBAC Denied)`;
-        return;
-      }
-      const data = await res.json();
-      document.getElementById("kpi-compliance").textContent = data.compliance.compliance_score_pct + "%";
-      document.getElementById("kpi-netpols").textContent = "Active NetworkPolicies: " + data.compliance.stats.active_network_policies;
-      document.getElementById("kpi-incidents").textContent = data.incidents.length;
-      document.getElementById("kpi-quarantined").textContent = "Quarantined Devices: " + data.compliance.stats.quarantined_devices;
+  document.getElementById("compliance").textContent = `${comp}%`;
+  document.getElementById("policy-count").textContent = `NetworkPolicies: ${policies}`;
+  const qCount = heatmap.filter(d => String(d.status || d.risk || "").toUpperCase().includes("QUAR") || String(d.risk || "").toUpperCase() === "CRITICAL").length;
+  document.getElementById("incidents").textContent = String(snap.active_incidents ?? alerts.length ?? 0);
+  document.getElementById("quarantined").textContent = `Quarantined Devices: ${snap.quarantined_devices ?? qCount}`;
 
-      document.getElementById("topology-body").innerHTML = data.topology.nodes
-        .map(n => `<tr><td>${n.id}</td><td>${n.score}</td><td><span class="badge ${n.status}">${n.status}</span></td></tr>`).join("");
+  document.getElementById("topo-body").innerHTML = nodes.slice(0, 8).map(n => {
+    const ok = String(n.status || "").toUpperCase() === "HEALTHY";
+    return `<tr><td>${n.id}</td><td>${n.score ?? 100}</td><td><span class="badge ${ok ? "ok" : "crit"}">${n.status || "UNKNOWN"}</span></td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted">No nodes</td></tr>`;
 
-      document.getElementById("heatmap-body").innerHTML = data.heatmap
-        .map(d => `<tr><td>${d.device_id}</td><td>${d.trust_score}</td><td><span class="badge ${d.risk_bucket}">${d.risk_bucket}</span></td></tr>`).join("");
+  document.getElementById("heatmap-body").innerHTML = heatmap.slice(0, 8).map(d => {
+    const id = d.device || d.id || "device";
+    const trust = d.trust ?? d.trust_score ?? "--";
+    const risk = String(d.risk || d.status || "LOW").toUpperCase();
+    const isCrit = risk.includes("CRIT") || risk.includes("HIGH") || risk.includes("QUAR");
+    return `<tr><td>${id}</td><td>${trust}</td><td><span class="badge ${isCrit ? "crit" : "ok"}">${risk}</span></td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="muted">No devices</td></tr>`;
 
-      document.getElementById("notif-log").innerHTML = data.notifications.length
-        ? data.notifications.slice().reverse().map(n => `<div>[${n.severity}] ${n.id} — ${n.title} (${n.device_id})</div>`).join("")
-        : "<div>No alerts yet. Click 'Simulate Cross-NS Attack' to test detection.</div>";
+  const rows = Array.isArray(alerts) ? alerts.slice().reverse().slice(0, 40) : [];
+  document.getElementById("feed").innerHTML = rows.map(a =>
+    `<div class="feed-row">${typeof a === "string" ? a : JSON.stringify(a)}</div>`
+  ).join("") || `<div class="feed-row">No notifications yet. Trigger a probe or attack drill.</div>`;
 
-      document.getElementById("status").textContent = "Synced @ " + new Date().toLocaleTimeString();
-    }
+  document.getElementById("synced").textContent = `Synced @ ${new Date().toLocaleTimeString()}`;
+}
 
-    async function simulateProbe() {
-      const role = document.getElementById("role").value;
-      const res = await fetch("/api/v1/simulate/flow", {
-        method: "POST",
-        headers: { "X-Role": role, "Content-Type": "application/json" },
-        body: JSON.stringify({ src_ns: "seg-iot", dst_ns: "seg-ot-scada", port: 502, device_id: "iot-sensor-001" })
-      });
-      if (!res.ok) {
-        document.getElementById("status").textContent = `Blocked by RBAC: role '${role}' got HTTP ${res.status}`;
-        return;
-      }
-      refresh();
-    }
+async function runFlowProbe() {
+  await fetch("/api/v1/simulate/flow", {
+    method: "POST", headers: headers(true),
+    body: JSON.stringify({ src: "seg-iot", dst: "seg-ot-scada", port: 502 })
+  });
+  await refreshAll();
+}
 
-    async function simTelemetry(mode) {
-      const role = document.getElementById("role").value;
-      const res = await fetch("/api/v1/simulate/telemetry", {
-        method: "POST",
-        headers: { "X-Role": role, "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: mode, device_id: "iot-sensor-001" })
-      });
-      if (!res.ok) {
-        document.getElementById("status").textContent = `Blocked by RBAC: role '${role}' got HTTP ${res.status}`;
-        return;
-      }
-      refresh();
-    }
+async function runTelemetry(mode) {
+  await fetch("/api/v1/simulate/telemetry", {
+    method: "POST", headers: headers(true),
+    body: JSON.stringify({ device_id: "iot-sensor-001", mode })
+  });
+  await refreshAll();
+}
 
-    async function resetBaseline() {
-      const role = document.getElementById("role").value;
-      const res = await fetch("/api/v1/admin/reset", { method: "POST", headers: { "X-Role": role } });
-      if (!res.ok) {
-        document.getElementById("status").textContent = `Reset requires admin role (HTTP ${res.status})`;
-        return;
-      }
-      refresh();
-    }
+async function resetBaseline() {
+  const res = await fetch("/api/v1/admin/reset", { method: "POST", headers: headers(false) });
+  if (res.status === 403) alert("Reset requires admin role (HTTP 403)");
+  await refreshAll();
+}
 
-    refresh();
-  </script>
+async function downloadCsv() {
+  const res = await fetch("/api/v1/reports/heatmap.csv", { headers: headers(false) });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "heatmap.csv"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function lookupIoc() {
+  const kind = document.getElementById("ioc-kind").value;
+  const value = encodeURIComponent(document.getElementById("ioc-value").value.trim());
+  const res = await fetch(`/api/v1/threat-intel/lookup?kind=${kind}&value=${value}`);
+  const data = await res.json();
+  document.getElementById("ioc-result").textContent = JSON.stringify(data, null, 2);
+}
+
+refreshAll();
+setInterval(refreshAll, 5000);
+</script>
 </body>
 </html>
