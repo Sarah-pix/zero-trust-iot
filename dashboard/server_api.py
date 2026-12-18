@@ -131,6 +131,15 @@ class ZeroTrustAPIHandler(BaseHTTPRequestHandler):
             self.wfile.write(csv_data)
             return
 
+        if self.path.startswith("/api/v1/threat-intel/lookup"):
+            from urllib.parse import parse_qs, urlparse
+            qs = parse_qs(urlparse(self.path).query)
+            kind = qs.get("kind", ["ip"])[0]
+            value = qs.get("value", [""])[0]
+            with CONTROL_PLANE.engine_lock:
+                hit = CONTROL_PLANE.threat_intel.lookup(kind, value)
+            self._send_json(200, {"matched": hit is not None, "indicator": hit.__dict__ if hit else None})
+            return
         self._send_json(404, {"error": "Endpoint not found", "path": parsed.path})
 
     def do_POST(self):
