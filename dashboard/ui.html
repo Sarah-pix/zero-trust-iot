@@ -39,7 +39,10 @@
       </select>
     </label>
     <button onclick="refresh()">Refresh Snapshot</button>
-    <button class="danger" onclick="simulateProbe()">Simulate Cross-NS Attack (seg-iot → seg-ot-scada:502)</button>
+    <button class="danger" onclick="simulateProbe()">Cross-NS Probe</button>
+    <button class="danger" onclick="simTelemetry('replay')">Replay Attack</button>
+    <button class="danger" onclick="simTelemetry('ai_burst')">Hijacked-Key AI Burst</button>
+    <button onclick="resetBaseline()">Restore Baseline</button>
     <a class="btn" href="/api/v1/reports/heatmap.csv" target="_blank">Download Heatmap CSV</a>
     <a class="btn" href="/metrics" target="_blank">Prometheus /metrics</a>
     <span id="status">Ready</span>
@@ -113,6 +116,30 @@
       });
       if (!res.ok) {
         document.getElementById("status").textContent = `Blocked by RBAC: role '${role}' got HTTP ${res.status}`;
+        return;
+      }
+      refresh();
+    }
+
+    async function simTelemetry(mode) {
+      const role = document.getElementById("role").value;
+      const res = await fetch("/api/v1/simulate/telemetry", {
+        method: "POST",
+        headers: { "X-Role": role, "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: mode, device_id: "iot-sensor-001" })
+      });
+      if (!res.ok) {
+        document.getElementById("status").textContent = `Blocked by RBAC: role '${role}' got HTTP ${res.status}`;
+        return;
+      }
+      refresh();
+    }
+
+    async function resetBaseline() {
+      const role = document.getElementById("role").value;
+      const res = await fetch("/api/v1/admin/reset", { method: "POST", headers: { "X-Role": role } });
+      if (!res.ok) {
+        document.getElementById("status").textContent = `Reset requires admin role (HTTP ${res.status})`;
         return;
       }
       refresh();

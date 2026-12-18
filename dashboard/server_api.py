@@ -145,6 +145,61 @@ class ZeroTrustAPIHandler(BaseHTTPRequestHandler):
             self._send_json(200, res)
             return
 
+        if parsed.path == "/api/v1/simulate/telemetry":
+            auth = CONTROL_PLANE.rbac.authorize(role, "simulate_attack")
+            if not auth["allowed"]:
+                self._send_json(403, auth)
+                return
+            import hashlib, hmac, time
+            from security.zt_engine import UnifiedZeroTrustEngine
+            mode = payload.get("mode", "normal")
+            dev = payload.get("device_id", "iot-sensor-001")
+            secret = b"demo-shared-secret"
+            if not hasattr(CONTROL_PLANE, "zt_engine"):
+                CONTROL_PLANE.zt_engine = UnifiedZeroTrustEngine({dev: secret}, audit_db=":memory:")
+                CONTROL_PLANE.last_nonce = "n-init"
+            body = json.dumps({"device": dev}).encode()
+            valid_sig = hmac.new(secret, body, hashlib.sha256).hexdigest()
+            now = time.time()
+
+            if mode == "replay":
+                res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, CONTROL_PLANE.last_nonce, 25.0, 50.0, 90.0, 5.0)
+            elif mode == "spoof":
+                res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, "bad-hmac", now, f"n-{now}", 25.0, 50.0, 90.0, 5.0)
+            elif mode == "ai_burst":
+                nonce = f"n-{now}"
+                CONTROL_PLANE.last_nonce = nonce
+                res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, nonce, 82.0, 8.0, 12.0, 0.05)
+            else:
+                nonce = f"n-{now}"
+                CONTROL_PLANE.last_nonce = nonce
+                res = CONTROL_PLANE.zt_engine.evaluate_packet(dev, body, valid_sig, now, nonce, 25.1, 49.8, 90.0, 5.0)
+
+            if res["action"] == "QUARANTINE":
+                CONTROL_PLANE.trust.record_event(dev, "AI_ANOMALY_HIGH" if mode == "ai_burst" else "REPLAY_DETECTED")
+                CONTROL_PLANE.registry.transition(dev, "QUARANTINED")
+                CONTROL_PLANE.dashboard.push_notification("CRITICAL", f"{mode.upper()} blocked ({res['total_ms']} ms): {res['reason']}", dev)
+                CONTROL_PLANE.metrics.record("zt_quarantines_triggered_total", 1, latency_ms=res["total_ms"])
+            else:
+                CONTROL_PLANE.trust.record_event(dev, "CLEAN")
+                CONTROL_PLANE.metrics.record("zt_packets_verified_total", 1, latency_ms=res["total_ms"])
+            self._send_json(200, res)
+            return
+
+        if parsed.path == "/api/v1/admin/reset":
+            auth = CONTROL_PLANE.rbac.authorize(role, "manage_policies")
+            if not auth["allowed"]:
+                self._send_json(403, auth)
+                return
+            CONTROL_PLANE.registry.transition("iot-sensor-001", "ACTIVE")
+            if "iot-sensor-001" in CONTROL_PLANE.trust.profiles:
+                CONTROL_PLANE.trust.profiles["iot-sensor-001"].score = 100.0
+            CONTROL_PLANE.segment_monitor.violations.clear()
+            CONTROL_PLANE.correlator.incidents.clear()
+            CONTROL_PLANE.dashboard.push_notification("INFO", "Baseline restored by admin", "iot-sensor-001")
+            self._send_json(200, {"status": "RESET_OK"})
+            return
+
         self._send_json(404, {"error": "Endpoint not found", "path": parsed.path})
 
 
