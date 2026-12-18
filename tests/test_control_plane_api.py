@@ -76,3 +76,39 @@ class ControlPlaneAPITest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TelemetryEngineAPITest(ControlPlaneAPITest):
+    def test_telemetry_replay_and_ai_burst_counters(self):
+        norm_status, norm_body = self._req(
+            "/api/v1/simulate/telemetry",
+            method="POST",
+            role="operator",
+            payload={"mode": "normal", "device_id": "iot-sensor-001"},
+        )
+        self.assertEqual(norm_status, 200)
+        self.assertEqual(json.loads(norm_body)["action"], "ACCEPT")
+
+        replay_status, replay_body = self._req(
+            "/api/v1/simulate/telemetry",
+            method="POST",
+            role="operator",
+            payload={"mode": "replay", "device_id": "iot-sensor-001"},
+        )
+        self.assertEqual(replay_status, 200)
+        self.assertEqual(json.loads(replay_body)["action"], "QUARANTINE")
+
+        burst_status, burst_body = self._req(
+            "/api/v1/simulate/telemetry",
+            method="POST",
+            role="operator",
+            payload={"mode": "ai_burst", "device_id": "iot-sensor-001"},
+        )
+        self.assertEqual(burst_status, 200)
+        self.assertEqual(json.loads(burst_body)["action"], "QUARANTINE")
+
+        metrics_status, metrics_text = self._req("/metrics")
+        self.assertEqual(metrics_status, 200)
+        self.assertIn("zt_replay_blocked_total", metrics_text)
+        self.assertIn("zt_ai_anomalies_total", metrics_text)
+        self.assertIn("zt_quarantines_triggered_total", metrics_text)
