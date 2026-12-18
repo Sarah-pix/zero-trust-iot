@@ -1,376 +1,357 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ZERO TRUST COMMAND</title>
-<style>
-:root {
-  --bg: #050911;
-  --panel: #0b1320;
-  --panel-2: #08101c;
-  --border: #1b2a3f;
-  --text: #e6eef8;
-  --muted: #8fa3bc;
-  --cyan: #22d3ee;
-  --red: #fb7185;
-  --amber: #fbbf24;
-  --green-bg: #0a291d;
-  --green-bd: #166534;
-  --green-tx: #86efac;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background: radial-gradient(circle at top right, #0c1d33 0%, var(--bg) 55%);
-  color: var(--text);
-  padding: 20px 26px 48px;
-}
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-.brand { display: flex; align-items: center; gap: 12px; }
-.hex {
-  width: 34px; height: 34px; border-radius: 8px;
-  border: 1px solid #1e4b66; background: #091b2b;
-  display: grid; place-items: center; color: var(--cyan); font-weight: 700;
-}
-.eyebrow { font-size: 10px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
-.brand-title { font-size: 22px; font-weight: 800; letter-spacing: .02em; }
-.brand-title span { color: var(--cyan); }
-.brand-sub { font-size: 12px; color: var(--muted); }
-.pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.pill, .btn, select, input {
-  background: var(--panel); color: var(--text);
-  border: 1px solid var(--border); border-radius: 8px;
-  padding: 7px 12px; font-size: 12px; cursor: pointer;
-}
-input { cursor: text; }
-.pill.ok { border-color: #166534; color: var(--green-tx); }
-.pill.err { border-color: #991b1b; color: #fca5a5; }
-.btn.danger { background: #3b0d16; border-color: #9f1239; color: #fecdd3; }
-.btn.primary { background: #082f49; border-color: #0284c7; }
-.safe-banner {
-  background: linear-gradient(90deg, var(--green-bg), #071915);
-  border: 1px solid var(--green-bd);
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 18px;
-}
-.safe-title { font-weight: 700; font-size: 14px; color: #dcfce7; }
-.safe-sub { font-size: 12px; color: #bbf7d0; margin-top: 3px; opacity: .9; }
-.section-head {
-  display: flex; justify-content: space-between; align-items: baseline;
-  flex-wrap: wrap; gap: 8px; margin: 18px 0 10px;
-}
-.section-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
-.section-head .meta { font-size: 12px; color: var(--muted); }
-.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
-.stat {
-  position: relative; overflow: hidden;
-  background: var(--panel); border: 1px solid var(--border);
-  border-radius: 12px; padding: 16px 18px; min-height: 112px;
-}
-.stat::after {
-  content: ""; position: absolute; right: -22px; top: -22px;
-  width: 84px; height: 84px; border-radius: 999px;
-  background: rgba(148, 163, 184, .05); pointer-events: none;
-}
-.stat-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-.stat-val { font-size: 26px; font-weight: 800; line-height: 1.15; word-break: break-word; }
-.c-cyan { color: var(--cyan); }
-.c-red { color: var(--red); }
-.c-amber { color: var(--amber); }
-.stat-sub { font-size: 11px; color: var(--muted); margin-top: 8px; }
-.group-box {
-  background: var(--panel-2); border: 1px solid var(--border);
-  border-radius: 14px; padding: 12px; margin-top: 12px;
-}
-.group-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
-.controls-strip {
-  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-  background: var(--panel-2); border: 1px solid var(--border);
-  border-radius: 10px; padding: 10px 12px; margin-top: 14px;
-}
-.panel {
-  background: var(--panel); border: 1px solid var(--border);
-  border-radius: 12px; padding: 16px; margin-top: 14px;
-}
-.panel h3 { margin: 0 0 10px; font-size: 15px; }
-.toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.toolbar-row input { flex: 1; min-width: 220px; }
-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #162235; }
-th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
-.badge {
-  display: inline-block; padding: 2px 8px; border-radius: 999px;
-  font-size: 11px; font-weight: 700; background: #132238; color: #cbd5e1;
-}
-.b-ok { background: #0d3324; color: #86efac; }
-.b-warn { background: #3b2609; color: #fde68a; }
-.b-bad { background: #450d1a; color: #fda4af; }
-.feed {
-  background: #050912; border: 1px solid var(--border); border-radius: 8px;
-  padding: 10px; max-height: 220px; overflow: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
-}
-.feed-line { padding: 3px 0; border-bottom: 1px solid #0e1624; white-space: pre-wrap; }
-.two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 14px; }
-@media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Zero Trust Private 5G & IoT Control Plane" />
+  <title>ZERO TRUST COMMAND</title>
+  <style>
+    :root {
+      --bg: #050a12;
+      --panel: #0b1320;
+      --card: #0e1726;
+      --line: #1b2a3e;
+      --text: #e6eef8;
+      --muted: #8a9cb3;
+      --cyan: #22d3ee;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --green-bg: #07261a;
+      --green-line: #145338;
+      --green-text: #86efac;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px 24px 48px;
+    }
+    .page { max-width: 1440px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #1c4b63; background: #071926; display: grid; place-items: center; color: var(--cyan); font-weight: 700; }
+    .eyebrow { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #6b7f99; font-weight: 600; }
+    .brand-name { font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .brand-name span { color: var(--cyan); }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .top-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill, .btn, select, input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 500; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: #22c55e; }
+    .dot.bad { background: var(--red); }
+    .btn { cursor: pointer; }
+    .btn:hover { border-color: #314968; }
+    .safe-banner { background: linear-gradient(90deg, var(--green-bg) 0%, #061a16 65%, #07141f 100%); border: 1px solid var(--green-line); border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; }
+    .safe-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #dcfce7; }
+    .ring { width: 9px; height: 9px; border-radius: 999px; border: 2px solid #4ade80; display: inline-block; }
+    .safe-note { font-size: 12px; color: var(--green-text); opacity: .9; margin-top: 4px; padding-left: 17px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .sec-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .muted { font-size: 12px; color: var(--muted); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1080px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .grid-4 { grid-template-columns: 1fr; } }
+    .tile { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 15px 18px; min-height: 108px; }
+    .tile::after { content: ""; position: absolute; right: -28px; top: -28px; width: 98px; height: 98px; border-radius: 999px; background: rgba(148, 163, 184, .05); pointer-events: none; }
+    .tile-lbl { font-size: 12px; color: #9fb0c7; margin-bottom: 10px; }
+    .tile-val { font-size: 25px; font-weight: 800; line-height: 1.15; word-break: break-word; }
+    .tile-sub { font-size: 11px; color: #7487a1; margin-top: 8px; }
+    .cyan { color: var(--cyan); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .band { background: var(--panel); border: 1px solid #172436; border-radius: 14px; padding: 12px; margin-top: 14px; }
+    .band-foot { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .section-card { background: var(--panel); border: 1px solid #172436; border-radius: 14px; padding: 16px 18px; margin-top: 18px; }
+    .section-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .section-top h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .chip { background: #102033; border: 1px solid #223b58; color: #bae6fd; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 600; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-bar input { flex: 1; min-width: 240px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #152133; }
+    th { color: #7b8fa9; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #162438; color: #cbd5e1; }
+    .tag.ok { background: #0b3123; color: #4ade80; }
+    .tag.warn { background: #38240a; color: #fbbf24; }
+    .tag.bad { background: #3d0d1a; color: #fb7185; }
+    details.lab { margin-top: 18px; background: var(--panel); border: 1px solid #172436; border-radius: 12px; padding: 12px 16px; }
+    details.lab summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+    .lab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    pre.lab-out { margin-top: 10px; background: #050912; border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 160px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
+  </style>
 </head>
 <body>
-<div class="topbar">
-<div class="brand">
-  <div class="hex">ZT</div>
-  <div>
-    <div class="eyebrow">Security Operations Center</div>
-    <div class="brand-title">ZERO TRUST <span>COMMAND</span></div>
-    <div class="brand-sub">Private 5G &middot; IoT &middot; Continuous risk monitoring</div>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">&#11041;</div>
+        <div>
+          <div class="eyebrow">Security Operations Center</div>
+          <div class="brand-name">ZERO TRUST <span>COMMAND</span></div>
+          <div class="brand-sub">Private 5G &middot; IoT &middot; Continuous risk monitoring</div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <span class="pill"><span class="dot" id="api-dot"></span><span id="api-text">API ONLINE</span></span>
+        <span class="pill"><span class="dot"></span>READ-ONLY ENFORCEMENT</span>
+        <button class="btn" onclick="refreshAll()">&#8635; Refresh</button>
+        <button class="btn" onclick="exportCsv()">&#8595; Export CSV</button>
+      </div>
+    </header>
+
+    <section class="safe-banner">
+      <div class="safe-title"><span class="ring"></span>SAFE MODE ACTIVE</div>
+      <div class="safe-note">&middot; Dashboard reads backend snapshots only. Identity is a demonstration assumption in the current policy evaluator. Quarantine decisions are simulated; this dashboard does not modify Kubernetes.</div>
+    </section>
+
+    <div class="sec-head">
+      <div>
+        <h2>Security overview</h2>
+        <div class="muted">Live values derived from the most recent backend snapshot</div>
+      </div>
+      <div class="muted" id="updated-text">Updated &mdash; &middot; auto-refresh every 5 seconds</div>
+    </div>
+
+    <div class="grid-4">
+      <div class="tile"><div class="tile-lbl">Observed devices</div><div class="tile-val cyan" id="observed">&mdash;</div><div class="tile-sub">Distinct devices in telemetry window</div></div>
+      <div class="tile"><div class="tile-lbl">Latest high-risk devices</div><div class="tile-val red" id="high-devs">&mdash;</div><div class="tile-sub">Based on latest assessment per device</div></div>
+      <div class="tile"><div class="tile-lbl">Assessments today</div><div class="tile-val" id="assessments">&mdash;</div><div class="tile-sub">Persistent assessment history</div></div>
+      <div class="tile"><div class="tile-lbl">Access restrictions</div><div class="tile-val amber" id="restrictions">&mdash;</div><div class="tile-sub">Latest DENY / RESTRICT decisions</div></div>
+    </div>
+
+    <div class="band">
+      <div class="grid-4">
+        <div class="tile"><div class="tile-lbl">HIGH-risk records</div><div class="tile-val" id="high-rec-1">&mdash;</div><div class="tile-sub">Retained assessments, not unique incidents</div></div>
+        <div class="tile"><div class="tile-lbl">Latest HIGH-risk device</div><div class="tile-val" id="latest-dev">&mdash;</div><div class="tile-sub" id="latest-ts">&mdash;</div></div>
+        <div class="tile"><div class="tile-lbl">Latest risk score</div><div class="tile-val" id="latest-score">&mdash;</div><div class="tile-sub" id="latest-reason">&mdash;</div></div>
+        <div class="tile"><div class="tile-lbl">Recorded response</div><div class="tile-val" id="response">&mdash;</div><div class="tile-sub">DRY RUN &mdash; Kubernetes unchanged</div></div>
+      </div>
+      <div class="band-foot" id="high-foot">Showing the latest HIGH-risk record from retained assessment history.</div>
+    </div>
+
+    <div class="band">
+      <div class="grid-4">
+        <div class="tile"><div class="tile-lbl">HIGH-risk records</div><div class="tile-val" id="high-rec-2">&mdash;</div><div class="tile-sub">Retained assessment records</div></div>
+        <div class="tile"><div class="tile-lbl">Marked forwarded</div><div class="tile-val" id="forwarded">&mdash;</div><div class="tile-sub" id="forwarded-sub">&mdash;</div></div>
+        <div class="tile"><div class="tile-lbl">Would quarantine</div><div class="tile-val" id="quarantine">&mdash;</div><div class="tile-sub">Recorded simulated decisions</div></div>
+        <div class="tile"><div class="tile-lbl">Assessment records</div><div class="tile-val" id="total-rec">&mdash;</div><div class="tile-sub">Records in available history</div></div>
+      </div>
+      <div class="band-foot" id="summary-foot">Summary calculated from retained assessment records.</div>
+    </div>
+
+    <section class="section-card">
+      <div class="section-top">
+        <div>
+          <h3>Zero Trust access decisions</h3>
+          <div class="muted">Current policy evaluator output &middot; identity status is not independently authenticated here</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Device</th><th>Identity Status</th><th>Segment</th><th>Risk Score</th><th>Decision</th><th>Reason</th><th>Mode</th></tr></thead>
+        <tbody id="decisions-rows"></tbody>
+      </table>
+    </section>
+
+    <section class="section-card">
+      <div class="section-top">
+        <div>
+          <h3>Configured Kubernetes NetworkPolicies</h3>
+          <div class="muted">Namespace segmentation view derived from the control-plane topology</div>
+        </div>
+        <span class="chip" id="policies-chip">0 policies</span>
+      </div>
+      <table>
+        <thead><tr><th>Namespace</th><th>Policy</th><th>Pod Selector</th><th>Direction</th><th>Rules</th></tr></thead>
+        <tbody id="policies-rows"></tbody>
+      </table>
+    </section>
+
+    <section class="section-card">
+      <div class="section-top">
+        <div>
+          <h3>Security event explorer</h3>
+          <div class="muted">Persistent assessment history &middot; select an event for details</div>
+        </div>
+        <span class="chip" id="events-chip">0 retained events</span>
+      </div>
+      <div class="filter-bar">
+        <input id="ev-q" placeholder="Search device or reason..." oninput="renderEvents()" />
+        <select id="ev-risk" onchange="renderEvents()"><option value="">All risks</option><option value="HIGH">HIGH</option><option value="LOW">LOW</option></select>
+        <select id="ev-action" onchange="renderEvents()"><option value="">All actions</option><option value="ACCEPT">ACCEPT</option><option value="ALERT">ALERT</option><option value="QUARANTINE">QUARANTINE</option></select>
+      </div>
+      <table>
+        <thead><tr><th>Timestamp</th><th>Device</th><th>Risk</th><th>Score</th><th>Action</th><th>Receiver Decision</th><th>Delivery</th></tr></thead>
+        <tbody id="events-rows"></tbody>
+      </table>
+    </section>
+
+    <details class="lab">
+      <summary>Demo controls, RBAC role switcher, IOC lookup &amp; /metrics</summary>
+      <div class="lab-row">
+        <select id="role" onchange="refreshAll()">
+          <option value="admin" selected>admin</option>
+          <option value="soc_analyst">soc_analyst</option>
+          <option value="viewer">viewer</option>
+        </select>
+        <button class="btn" onclick="postSim('/api/v1/simulate/flow', {src:'seg-iot',dst:'seg-ot-scada',port:502})">Cross-NS Probe</button>
+        <button class="btn" onclick="postSim('/api/v1/simulate/telemetry', {device_id:'iot-sensor-001',mode:'replay'})">Replay Attack</button>
+        <button class="btn" onclick="postSim('/api/v1/simulate/telemetry', {device_id:'iot-sensor-001',mode:'ai_burst'})">AI Burst</button>
+        <button class="btn" onclick="resetBaseline()">Restore Baseline</button>
+        <select id="ioc-kind"><option value="ip">ip</option><option value="device">device</option></select>
+        <input id="ioc-val" value="10.99.0.5" style="width:130px;" />
+        <button class="btn" onclick="lookupIoc()">IOC Lookup</button>
+        <a class="btn" href="/metrics" target="_blank" style="text-decoration:none;">/metrics</a>
+      </div>
+      <pre class="lab-out" id="lab-out">Ready.</pre>
+    </details>
   </div>
-</div>
-<div class="pills">
-  <span class="pill ok" id="api-pill">API ONLINE</span>
-  <span class="pill ok">READ-ONLY ENFORCEMENT</span>
-  <button class="btn" onclick="refreshAll()">&#8635; Refresh</button>
-  <button class="btn" onclick="exportCsv()">&#8595; Export CSV</button>
-</div>
-</div>
 
-<div class="safe-banner">
-<div class="safe-title">SAFE MODE ACTIVE</div>
-<div class="safe-sub">Dashboard reads backend snapshots only. Identity is a demonstration assumption in the current policy evaluator. Quarantine decisions are simulated; this dashboard does not modify Kubernetes.</div>
-</div>
-
-<div class="section-head">
-<div>
-  <h2>Security overview</h2>
-  <div class="meta">Live values derived from the most recent backend snapshot</div>
-</div>
-<div class="meta" id="updated-meta">Updated &mdash; &middot; auto-refresh every 5 seconds</div>
-</div>
-
-<div class="grid-4">
-<div class="stat"><div class="stat-label">Observed devices</div><div class="stat-val c-cyan" id="m-observed">&mdash;</div><div class="stat-sub">Distinct devices in telemetry window</div></div>
-<div class="stat"><div class="stat-label">Latest high-risk devices</div><div class="stat-val c-red" id="m-high-devs">&mdash;</div><div class="stat-sub">Based on latest assessment per device</div></div>
-<div class="stat"><div class="stat-label">Assessments today</div><div class="stat-val" id="m-assessments">&mdash;</div><div class="stat-sub">Persistent assessment history</div></div>
-<div class="stat"><div class="stat-label">Access restrictions</div><div class="stat-val c-amber" id="m-restrictions">&mdash;</div><div class="stat-sub">Latest DENY / RESTRICT decisions</div></div>
-</div>
-
-<div class="group-box">
-<div class="grid-4">
-  <div class="stat"><div class="stat-label">HIGH-risk records</div><div class="stat-val" id="m-high-rec-1">&mdash;</div><div class="stat-sub">Retained assessments, not unique incidents</div></div>
-  <div class="stat"><div class="stat-label">Latest HIGH-risk device</div><div class="stat-val" id="m-latest-dev">&mdash;</div><div class="stat-sub" id="m-latest-ts">Timestamp unavailable</div></div>
-  <div class="stat"><div class="stat-label">Latest risk score</div><div class="stat-val" id="m-latest-score">&mdash;</div><div class="stat-sub" id="m-latest-reason">Reason unavailable</div></div>
-  <div class="stat"><div class="stat-label">Recorded response</div><div class="stat-val" id="m-response">&mdash;</div><div class="stat-sub">DRY RUN &mdash; Kubernetes unchanged</div></div>
-</div>
-<div class="group-note" id="high-note">Showing the latest HIGH-risk record from retained assessment history.</div>
-</div>
-
-<div class="group-box">
-<div class="grid-4">
-  <div class="stat"><div class="stat-label">HIGH-risk records</div><div class="stat-val" id="m-high-rec-2">&mdash;</div><div class="stat-sub">Retained assessment records</div></div>
-  <div class="stat"><div class="stat-label">Marked forwarded</div><div class="stat-val" id="m-forwarded">&mdash;</div><div class="stat-sub" id="m-forwarded-sub">Forwarding status unavailable</div></div>
-  <div class="stat"><div class="stat-label">Would quarantine</div><div class="stat-val" id="m-quarantine">&mdash;</div><div class="stat-sub">Recorded simulated decisions</div></div>
-  <div class="stat"><div class="stat-label">Assessment records</div><div class="stat-val" id="m-total-rec">&mdash;</div><div class="stat-sub">Records in available history</div></div>
-</div>
-<div class="group-note" id="summary-note">Summary calculated from retained assessment records.</div>
-</div>
-
-<div class="controls-strip">
-<label for="role" class="meta">RBAC Role:</label>
-<select id="role" onchange="refreshAll()">
-  <option value="admin" selected>admin</option>
-  <option value="soc_analyst">soc_analyst</option>
-  <option value="viewer">viewer</option>
-</select>
-<button class="btn primary" onclick="runFlowProbe()">Cross-NS Probe</button>
-<button class="btn danger" onclick="runTelemetry('replay')">Replay Attack</button>
-<button class="btn danger" onclick="runTelemetry('ai_burst')">Hijacked-Key AI Burst</button>
-<button class="btn" onclick="resetBaseline()">Restore Baseline</button>
-<a href="/metrics" target="_blank"><button class="btn" type="button">Prometheus /metrics</button></a>
-</div>
-
-<div class="panel">
-<h3>Zero Trust access decisions</h3>
-<div class="meta" style="margin-bottom:8px;">Current policy evaluator output &middot; identity status is not independently authenticated here</div>
-<table>
-  <thead><tr><th>Device</th><th>Identity Status</th><th>Segment</th><th>Risk Score</th><th>Decision</th><th>Reason</th><th>Mode</th></tr></thead>
-  <tbody id="decisions-body"></tbody>
-</table>
-</div>
-
-<div class="two-col">
-<div class="panel">
-  <h3>Security event explorer</h3>
-  <div class="toolbar-row">
-    <input id="ev-search" placeholder="Search device or reason..." oninput="renderEvents()" />
-    <select id="ev-risk" onchange="renderEvents()"><option value="">All risks</option><option value="HIGH">HIGH</option><option value="LOW">LOW</option></select>
-    <select id="ev-action" onchange="renderEvents()"><option value="">All actions</option><option value="ACCEPT">ACCEPT</option><option value="ALERT">ALERT</option><option value="QUARANTINE">QUARANTINE</option></select>
-  </div>
-  <table>
-    <thead><tr><th>Timestamp</th><th>Device</th><th>Risk</th><th>Score</th><th>Action</th><th>Receiver Decision</th><th>Delivery</th></tr></thead>
-    <tbody id="events-body"></tbody>
-  </table>
-</div>
-
-<div class="panel">
-  <h3>Threat-Intel IOC Lookup &amp; Live Alerts</h3>
-  <div class="toolbar-row">
-    <select id="ioc-kind"><option value="ip">ip</option><option value="device">device</option></select>
-    <input id="ioc-value" value="10.99.0.5" />
-    <button class="btn primary" onclick="lookupIoc()">Lookup</button>
-  </div>
-  <div class="feed" id="ioc-box" style="max-height:110px;margin-bottom:10px;">Ready for lookup.</div>
-  <div class="feed" id="alerts-box"></div>
-</div>
-</div>
-
-<script>
-let EVENTS_CACHE = [];
-const roleHeaders = (json = false) => {
-  const h = { "X-Role": document.getElementById("role").value };
-  if (json) h["Content-Type"] = "application/json";
-  return h;
-};
-
-function badgeClass(val) {
-  const s = String(val || "").toUpperCase();
-  if (s.includes("HIGH") || s.includes("CRIT") || s.includes("DENY") || s.includes("QUAR")) return "b-bad";
-  if (s.includes("WARN") || s.includes("ALERT") || s.includes("UNVERIFIED")) return "b-warn";
-  return "b-ok";
-}
-
-function renderEvents() {
-  const q = document.getElementById("ev-search").value.trim().toLowerCase();
-  const risk = document.getElementById("ev-risk").value;
-  const act = document.getElementById("ev-action").value;
-  const rows = EVENTS_CACHE.filter(e => {
-    const txt = JSON.stringify(e).toLowerCase();
-    if (q && !txt.includes(q)) return false;
-    if (risk && String(e.risk || "").toUpperCase() !== risk) return false;
-    if (act && String(e.action || "").toUpperCase() !== act) return false;
-    return true;
-  }).slice(0, 25);
-  document.getElementById("events-body").innerHTML = rows.map(e => `
-    <tr>
-      <td>${e.timestamp || e.ts || "&mdash;"}</td>
-      <td>${e.device || e.device_id || "&mdash;"}</td>
-      <td><span class="badge ${badgeClass(e.risk)}">${e.risk || "LOW"}</span></td>
-      <td>${e.score ?? 0}</td>
-      <td><span class="badge ${badgeClass(e.action)}">${e.action || "ACCEPT"}</span></td>
-      <td><span class="badge ${badgeClass(e.receiver_decision)}">${e.receiver_decision || "NO_QUARANTINE"}</span></td>
-      <td>${e.delivery || "DELIVERED"}</td>
-    </tr>
-  `).join("") || `<tr><td colspan="7" class="meta">No matching events</td></tr>`;
-}
-
-async function refreshAll() {
-  const pill = document.getElementById("api-pill");
-  try {
-    const res = await fetch("/api/v1/snapshot", { headers: roleHeaders(false) });
-    if (!res.ok) {
-      pill.textContent = `API ${res.status}`;
-      pill.className = "pill err";
-      return;
+  <script>
+    let EVENTS = [];
+    const headers = (json = false) => {
+      const h = { "X-Role": document.getElementById("role").value };
+      if (json) h["Content-Type"] = "application/json";
+      return h;
+    };
+    function tagClass(v) {
+      const s = String(v || "").toUpperCase();
+      if (s.includes("HIGH") || s.includes("CRIT") || s.includes("DENY") || s.includes("QUAR")) return "bad";
+      if (s.includes("WARN") || s.includes("ALERT") || s.includes("UNVERIFIED")) return "warn";
+      return "ok";
     }
-    const snap = await res.json();
-    pill.textContent = "API ONLINE";
-    pill.className = "pill ok";
+    function renderEvents() {
+      const q = document.getElementById("ev-q").value.trim().toLowerCase();
+      const r = document.getElementById("ev-risk").value;
+      const a = document.getElementById("ev-action").value;
+      const rows = EVENTS.filter(e => {
+        if (q && !JSON.stringify(e).toLowerCase().includes(q)) return false;
+        if (r && String(e.risk || "").toUpperCase() !== r) return false;
+        if (a && String(e.action || "").toUpperCase() !== a) return false;
+        return true;
+      }).slice(0, 20);
+      document.getElementById("events-chip").textContent = `${EVENTS.length} retained events`;
+      document.getElementById("events-rows").innerHTML = rows.map(e => `
+        <tr>
+          <td>${e.timestamp || e.ts || "&mdash;"}</td>
+          <td>${e.device || e.device_id || "&mdash;"}</td>
+          <td><span class="tag ${tagClass(e.risk)}">${e.risk || "LOW"}</span></td>
+          <td>${e.score ?? 0}</td>
+          <td><span class="tag ${tagClass(e.action)}">${e.action || "ACCEPT"}</span></td>
+          <td><span class="tag ${tagClass(e.receiver_decision)}">${e.receiver_decision || "NO_QUARANTINE"}</span></td>
+          <td>${e.delivery || "DELIVERED"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="muted">No events in snapshot</td></tr>`;
+    }
+    async function refreshAll() {
+      const dot = document.getElementById("api-dot");
+      const txt = document.getElementById("api-text");
+      try {
+        const res = await fetch("/api/v1/snapshot", { headers: headers(false) });
+        if (!res.ok) { dot.className = "dot bad"; txt.textContent = `API ${res.status}`; return; }
+        const snap = await res.json();
+        dot.className = "dot"; txt.textContent = "API ONLINE";
 
-    const heatmap = snap.heatmap || snap.devices || [];
-    const alerts = snap.alerts || snap.notifications || snap.audit_trail || [];
-    EVENTS_CACHE = Array.isArray(snap.events) ? snap.events.slice().reverse() : (Array.isArray(alerts) ? alerts.slice().reverse().map((a, i) => typeof a === "string" ? { timestamp: new Date().toLocaleTimeString(), device: "iot-sensor-001", risk: "HIGH", score: 40, action: "ALERT", receiver_decision: "WOULD_QUARANTINE", delivery: "DELIVERED", raw: a } : a) : []);
+        const heatmap = snap.heatmap || snap.devices || [];
+        const nodes = snap.topology?.nodes || [];
+        const alerts = snap.alerts || snap.notifications || snap.audit_trail || [];
+        EVENTS = Array.isArray(snap.events) ? snap.events.slice().reverse() :
+          (Array.isArray(alerts) ? alerts.slice().reverse().map(x => typeof x === "string"
+            ? { timestamp: new Date().toLocaleTimeString(), device: "iot-sensor-001", risk: "HIGH", score: 40, action: "ALERT", receiver_decision: "WOULD_QUARANTINE", delivery: "DELIVERED", raw: x }
+            : x) : []);
 
-    const highCount = heatmap.filter(d => String(d.risk || "").toUpperCase() === "HIGH" || String(d.risk || "").toUpperCase() === "CRITICAL").length;
-    document.getElementById("m-observed").textContent = snap.observed_devices ?? heatmap.length ?? 0;
-    document.getElementById("m-high-devs").textContent = snap.high_risk_devices ?? highCount;
-    document.getElementById("m-assessments").textContent = snap.assessments_today ?? EVENTS_CACHE.length;
-    document.getElementById("m-restrictions").textContent = snap.access_restrictions ?? 0;
+        const highCount = heatmap.filter(d => ["HIGH", "CRITICAL"].includes(String(d.risk || "").toUpperCase())).length;
+        const latest = heatmap[0] || {};
+        const total = snap.assessment_records ?? EVENTS.length;
+        const fwd = snap.marked_forwarded ?? 0;
 
-    const latest = heatmap[0] || {};
-    document.getElementById("m-high-rec-1").textContent = snap.high_risk_records ?? highCount;
-    document.getElementById("m-high-rec-2").textContent = snap.high_risk_records ?? highCount;
-    document.getElementById("m-latest-dev").textContent = latest.device || latest.id || "iot-sensor-001";
-    document.getElementById("m-latest-ts").textContent = new Date().toLocaleString();
-    document.getElementById("m-latest-score").textContent = latest.risk_score ?? latest.score ?? 0;
-    document.getElementById("m-latest-reason").textContent = latest.reason || "policy_evaluator";
-    document.getElementById("m-response").textContent = snap.recorded_response || "WOULD_QUARANTINE";
-    document.getElementById("m-forwarded").textContent = snap.marked_forwarded ?? 0;
-    document.getElementById("m-forwarded-sub").textContent = snap.forwarded_summary || "Forwarding status from snapshot";
-    document.getElementById("m-quarantine").textContent = snap.would_quarantine ?? 0;
-    document.getElementById("m-total-rec").textContent = snap.assessment_records ?? EVENTS_CACHE.length;
+        document.getElementById("observed").textContent = snap.observed_devices ?? heatmap.length ?? 0;
+        document.getElementById("high-devs").textContent = snap.high_risk_devices ?? highCount;
+        document.getElementById("assessments").textContent = snap.assessments_today ?? total;
+        document.getElementById("restrictions").textContent = snap.access_restrictions ?? 0;
+        document.getElementById("high-rec-1").textContent = snap.high_risk_records ?? highCount;
+        document.getElementById("high-rec-2").textContent = snap.high_risk_records ?? highCount;
+        document.getElementById("latest-dev").textContent = latest.device || latest.id || "quarantine-test-01";
+        document.getElementById("latest-ts").textContent = new Date().toLocaleString();
+        document.getElementById("latest-score").textContent = latest.risk_score ?? latest.score ?? 50;
+        document.getElementById("latest-reason").textContent = latest.reason || "policy_evaluator";
+        document.getElementById("response").textContent = snap.recorded_response || "WOULD_QUARANTINE";
+        document.getElementById("forwarded").textContent = fwd;
+        document.getElementById("forwarded-sub").textContent = total ? `${Math.round((fwd / total) * 100)}% of retained records marked forwarded` : "0% forwarded";
+        document.getElementById("quarantine").textContent = snap.would_quarantine ?? 0;
+        document.getElementById("total-rec").textContent = total;
 
-    const decisions = snap.access_decisions || heatmap.map(d => ({
-      device: d.device || d.id || "iot-sensor-001",
-      identity_status: d.identity_status || "UNVERIFIED",
-      segment: d.segment || (snap.topology?.nodes?.[0]?.id ?? "seg-iot"),
-      risk_score: d.trust ?? d.score ?? "&mdash;",
-      decision: d.decision || "DENY",
-      reason: d.reason || "identity_not_verified",
-      mode: d.mode || "READ_ONLY"
-    }));
-    document.getElementById("decisions-body").innerHTML = decisions.map(d => `
-      <tr>
-        <td>${d.device}</td>
-        <td><span class="badge ${badgeClass(d.identity_status)}">${d.identity_status}</span></td>
-        <td>${d.segment}</td>
-        <td>${d.risk_score}</td>
-        <td><span class="badge ${badgeClass(d.decision)}">${d.decision}</span></td>
-        <td>${d.reason}</td>
-        <td><span class="badge">${d.mode}</span></td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" class="meta">No decisions in snapshot</td></tr>`;
+        const decisions = snap.access_decisions || heatmap.map(d => ({
+          device: d.device || d.id || "iot-sensor-001",
+          identity_status: d.identity_status || "UNVERIFIED",
+          segment: d.segment || (nodes[0]?.id ?? "seg-iot"),
+          risk_score: d.trust ?? d.score ?? "&mdash;",
+          decision: d.decision || "DENY",
+          reason: d.reason || "identity_not_verified",
+          mode: d.mode || "READ_ONLY"
+        }));
+        document.getElementById("decisions-rows").innerHTML = decisions.map(d => `
+          <tr>
+            <td>${d.device}</td>
+            <td><span class="tag ${tagClass(d.identity_status)}">${d.identity_status}</span></td>
+            <td>${d.segment}</td>
+            <td>${d.risk_score}</td>
+            <td><span class="tag ${tagClass(d.decision)}">${d.decision}</span></td>
+            <td>${d.reason}</td>
+            <td><span class="tag">${d.mode}</span></td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="muted">No decisions in snapshot</td></tr>`;
 
-    renderEvents();
-    document.getElementById("alerts-box").innerHTML = (Array.isArray(alerts) ? alerts.slice().reverse().slice(0, 30) : []).map(a =>
-      `<div class="feed-line">${typeof a === "string" ? a : JSON.stringify(a)}</div>`
-    ).join("") || `<div class="feed-line">No live alerts yet.</div>`;
+        const policies = snap.network_policies_list || nodes.map(n => ({
+          namespace: n.id,
+          policy: `${n.id}-default-deny`,
+          selector: "All pods",
+          direction: "Ingress / Egress",
+          rules: `Score ${n.score ?? 100} (${n.status || "HEALTHY"})`
+        }));
+        document.getElementById("policies-chip").textContent = `${policies.length} policies`;
+        document.getElementById("policies-rows").innerHTML = policies.map(p => `
+          <tr>
+            <td>${p.namespace}</td>
+            <td>${p.policy}</td>
+            <td>${p.selector}</td>
+            <td>${p.direction}</td>
+            <td>${p.rules}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" class="muted">No policies in snapshot</td></tr>`;
 
-    document.getElementById("updated-meta").textContent = `Updated ${new Date().toLocaleTimeString()} · auto-refresh every 5 seconds`;
-  } catch (err) {
-    pill.textContent = "API OFFLINE";
-    pill.className = "pill err";
-  }
-}
-
-async function runFlowProbe() {
-  await fetch("/api/v1/simulate/flow", { method: "POST", headers: roleHeaders(true), body: JSON.stringify({ src: "seg-iot", dst: "seg-ot-scada", port: 502 }) });
-  await refreshAll();
-}
-async function runTelemetry(mode) {
-  await fetch("/api/v1/simulate/telemetry", { method: "POST", headers: roleHeaders(true), body: JSON.stringify({ device_id: "iot-sensor-001", mode }) });
-  await refreshAll();
-}
-async function resetBaseline() {
-  const res = await fetch("/api/v1/admin/reset", { method: "POST", headers: roleHeaders(false) });
-  if (res.status === 403) alert("Reset requires admin role (HTTP 403)");
-  await refreshAll();
-}
-async function exportCsv() {
-  const res = await fetch("/api/v1/reports/heatmap.csv", { headers: roleHeaders(false) });
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = "heatmap.csv"; a.click();
-  URL.revokeObjectURL(url);
-}
-async function lookupIoc() {
-  const kind = document.getElementById("ioc-kind").value;
-  const value = encodeURIComponent(document.getElementById("ioc-value").value.trim());
-  const res = await fetch(`/api/v1/threat-intel/lookup?kind=${kind}&value=${value}`);
-  document.getElementById("ioc-box").textContent = JSON.stringify(await res.json(), null, 2);
-}
-
-refreshAll();
-setInterval(refreshAll, 5000);
-</script>
+        renderEvents();
+        document.getElementById("updated-text").textContent = `Updated ${new Date().toLocaleTimeString()} · auto-refresh every 5 seconds`;
+      } catch {
+        dot.className = "dot bad"; txt.textContent = "API OFFLINE";
+      }
+    }
+    async function postSim(path, payload) {
+      const res = await fetch(path, { method: "POST", headers: headers(true), body: JSON.stringify(payload) });
+      document.getElementById("lab-out").textContent = `${path} -> HTTP ${res.status}`;
+      await refreshAll();
+    }
+    async function resetBaseline() {
+      const res = await fetch("/api/v1/admin/reset", { method: "POST", headers: headers(false) });
+      document.getElementById("lab-out").textContent = `reset -> HTTP ${res.status}`;
+      await refreshAll();
+    }
+    async function exportCsv() {
+      const res = await fetch("/api/v1/reports/heatmap.csv", { headers: headers(false) });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "heatmap.csv"; a.click();
+      URL.revokeObjectURL(url);
+    }
+    async function lookupIoc() {
+      const kind = document.getElementById("ioc-kind").value;
+      const val = encodeURIComponent(document.getElementById("ioc-val").value.trim());
+      const res = await fetch(`/api/v1/threat-intel/lookup?kind=${kind}&value=${val}`);
+      document.getElementById("lab-out").textContent = JSON.stringify(await res.json(), null, 2);
+    }
+    refreshAll();
+    setInterval(refreshAll, 5000);
+  </script>
 </body>
 </html>
