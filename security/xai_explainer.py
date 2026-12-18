@@ -1,63 +1,49 @@
-import argparse
-import json
-from datetime import datetime, timezone
-from audit_logger import record_security_event
+import numpy as np
 
 
-def explain_risk_decision(
-    device_id: str,
-    temp_c: float = 42.5,
-    humidity_pct: float = 60.0,
-    rpl_trust: float = 0.42,
-    off_hours: bool = True,
-) -> dict:
-    # Baseline cold-chain normal: temp ~ 4.0C, humidity ~ 62%, rpl_trust >= 0.85
-    contrib_temp = min(50.0, round(abs(temp_c - 4.0) * 1.3, 1))
-    contrib_rpl = min(30.0, round(max(0.0, 0.85 - rpl_trust) * 65.0, 1))
-    contrib_hum = 12.0 if humidity_pct in (0.0, 100.0) else round(abs(humidity_pct - 62.0) * 0.2, 1)
-    contrib_time = 15.0 if off_hours else 0.0
+class ExplainableSecurityAI:
+    FEATURES = ["temperature_c", "humidity_percent", "battery_percent", "interval_s"]
 
-    total_risk = min(100, int(round(contrib_temp + contrib_rpl + contrib_hum + contrib_time)))
-    attributions = {
-        "temperature_deviation_c": contrib_temp,
-        "rpl_routing_trust_drop": contrib_rpl,
-        "humidity_sensor_drift": contrib_hum,
-        "off_hours_behavioral_context": contrib_time,
-    }
-    top_driver = max(attributions, key=attributions.get)
+    def __init__(self, means: list[float], stds: list[float], min_consecutive: int = 2):
+        self.means = np.array(means, dtype=float)
+        self.stds = np.maximum(np.array(stds, dtype=float), 1e-6)
+        self.min_consecutive = min_consecutive
+        self.streaks: dict[str, int] = {}
 
-    counterfactuals = []
-    if contrib_temp > 10:
-        counterfactuals.append(f"Stabilize temperature from {temp_c}°C back within [2.0°C, 6.0°C]")
-    if contrib_rpl > 5:
-        counterfactuals.append(f"Restore RPL forwarding trust from {rpl_trust} to >= 0.85")
-    if contrib_time > 0:
-        counterfactuals.append("Re-authenticate via step-up TOTP MFA during off-hours window")
+    def explain(self, device_id: str, values: list[float], is_anomaly: bool) -> dict:
+        x = np.array(values, dtype=float)
+        z_scores = np.abs((x - self.means) / self.stds)
+        total_z = float(np.sum(z_scores)) or 1.0
+        contributions = {
+            name: {
+                "value": round(float(val), 2),
+                "z_score": round(float(z), 2),
+                "contribution_pct": round(float(z / total_z * 100), 1),
+            }
+            for name, val, z in zip(self.FEATURES, x, z_scores)
+        }
+        top_feature = max(contributions.items(), key=lambda kv: kv[1]["z_score"])[0]
 
-    report = {
-        "event": "xai_risk_explanation",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "device_id": device_id,
-        "predicted_risk_score": total_risk,
-        "decision": "QUARANTINE_AND_DENY" if total_risk >= 70 else "ALLOW_MONITORED",
-        "primary_driver": top_driver,
-        "feature_contributions": attributions,
-        "counterfactual_remediation": counterfactuals,
-    }
-    record_security_event(
-        device_id,
-        "HIGH" if total_risk >= 70 else "LOW",
-        total_risk,
-        "XAI_EXPLANATION_GENERATED",
-        f"Top driver={top_driver} ({attributions[top_driver]} pts)",
-    )
-    return report
+        # False-positive reduction: require consecutive anomalies unless deviation is extreme
+        if is_anomaly:
+            self.streaks[device_id] = self.streaks.get(device_id, 0) + 1
+        else:
+            self.streaks[device_id] = 0
+
+        extreme = float(np.max(z_scores)) >= 5.0
+        confirmed = is_anomaly and (self.streaks[device_id] >= self.min_consecutive or extreme)
+        return {
+            "device_id": device_id,
+            "raw_anomaly": is_anomaly,
+            "confirmed_threat": confirmed,
+            "suppressed_fp": bool(is_anomaly and not confirmed),
+            "top_driver": top_feature,
+            "contributions": contributions,
+        }
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description="Explainable AI (XAI) Risk Attribution Engine")
-    p.add_argument("--device", default="quarantine-test-01")
-    p.add_argument("--temp", type=float, default=42.5)
-    p.add_argument("--rpl-trust", type=float, default=0.42)
-    args = p.parse_args()
-    print(json.dumps(explain_risk_decision(args.device, temp_c=args.temp, rpl_trust=args.rpl_trust), indent=2))
+    xai = ExplainableSecurityAI(means=[25.0, 50.0, 90.0, 5.0], stds=[1.2, 3.0, 2.0, 0.3])
+    print("Mild single glitch :", xai.explain("iot-01", [28.0, 53.0, 88.0, 4.8], True))
+    print("Confirmed 2nd hit  :", xai.explain("iot-01", [29.0, 54.0, 87.0, 4.6], True))
+    print("Extreme burst      :", xai.explain("iot-02", [79.0, 12.0, 15.0, 0.1], True))
