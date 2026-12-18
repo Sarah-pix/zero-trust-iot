@@ -51,3 +51,4 @@ __pycache__/
 *.backup
 *.before-*
 *.pre-temp-change
+*:Zone.Identifier
