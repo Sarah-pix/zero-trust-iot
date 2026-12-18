@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Zero Trust Control Plane — Live SOC Dashboard</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 22px; color: #38bdf8; }
+    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 18px; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+    select, button, a.btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; text-decoration: none; }
+    button.danger { background: #991b1b; border-color: #dc2626; }
+    button:hover, a.btn:hover { background: #334155; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 15px; color: #cbd5e1; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+    .kpi { font-size: 28px; font-weight: 700; color: #38bdf8; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 6px; border-bottom: 1px solid #334155; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .SAFE, .HEALTHY { background: #14532d; color: #86efac; }
+    .WARNING, .DEGRADED { background: #713f12; color: #fde047; }
+    .CRITICAL { background: #7f1d1d; color: #fca5a5; }
+    .log { font-family: monospace; font-size: 12px; color: #cbd5e1; max-height: 180px; overflow-y: auto; }
+    .log div { padding: 4px 0; border-bottom: 1px solid #0f172a; }
+    #status { font-size: 12px; color: #94a3b8; margin-left: auto; }
+  </style>
+</head>
+<body>
+  <h1>Zero Trust Private 5G &amp; IoT Control Plane</h1>
+  <div class="sub">NIST SP 800-207 Adaptive Microsegmentation • Continuous Identity • Live Risk Heatmap</div>
+
+  <div class="bar">
+    <label>Active RBAC Role:
+      <select id="role">
+        <option value="admin">admin</option>
+        <option value="operator">operator</option>
+        <option value="viewer">viewer</option>
+      </select>
+    </label>
+    <button onclick="refresh()">Refresh Snapshot</button>
+    <button class="danger" onclick="simulateProbe()">Simulate Cross-NS Attack (seg-iot → seg-ot-scada:502)</button>
+    <a class="btn" href="/api/v1/reports/heatmap.csv" target="_blank">Download Heatmap CSV</a>
+    <a class="btn" href="/metrics" target="_blank">Prometheus /metrics</a>
+    <span id="status">Ready</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>NIST 800-207 Compliance Score</h2>
+      <div class="kpi" id="kpi-compliance">--%</div>
+      <div class="sub" id="kpi-netpols">Active NetworkPolicies: --</div>
+    </div>
+    <div class="card">
+      <h2>Active Incidents / Alerts</h2>
+      <div class="kpi" id="kpi-incidents">0</div>
+      <div class="sub" id="kpi-quarantined">Quarantined Devices: 0</div>
+    </div>
+    <div class="card">
+      <h2>Segment Health &amp; Topology</h2>
+      <table>
+        <thead><tr><th>Namespace</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody id="topology-body"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Device Risk Heatmap</h2>
+      <table>
+        <thead><tr><th>Device</th><th>Trust</th><th>Risk</th></tr></thead>
+        <tbody id="heatmap-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px;">
+    <h2>Real-Time Security Notifications</h2>
+    <div class="log" id="notif-log"></div>
+  </div>
+
+  <script>
+    async function refresh() {
+      const role = document.getElementById("role").value;
+      const res = await fetch("/api/v1/snapshot", { headers: { "X-Role": role } });
+      if (!res.ok) {
+        document.getElementById("status").textContent = `HTTP ${res.status} (RBAC Denied)`;
+        return;
+      }
+      const data = await res.json();
+      document.getElementById("kpi-compliance").textContent = data.compliance.compliance_score_pct + "%";
+      document.getElementById("kpi-netpols").textContent = "Active NetworkPolicies: " + data.compliance.stats.active_network_policies;
+      document.getElementById("kpi-incidents").textContent = data.incidents.length;
+      document.getElementById("kpi-quarantined").textContent = "Quarantined Devices: " + data.compliance.stats.quarantined_devices;
+
+      document.getElementById("topology-body").innerHTML = data.topology.nodes
+        .map(n => `<tr><td>${n.id}</td><td>${n.score}</td><td><span class="badge ${n.status}">${n.status}</span></td></tr>`).join("");
+
+      document.getElementById("heatmap-body").innerHTML = data.heatmap
+        .map(d => `<tr><td>${d.device_id}</td><td>${d.trust_score}</td><td><span class="badge ${d.risk_bucket}">${d.risk_bucket}</span></td></tr>`).join("");
+
+      document.getElementById("notif-log").innerHTML = data.notifications.length
+        ? data.notifications.slice().reverse().map(n => `<div>[${n.severity}] ${n.id} — ${n.title} (${n.device_id})</div>`).join("")
+        : "<div>No alerts yet. Click 'Simulate Cross-NS Attack' to test detection.</div>";
+
+      document.getElementById("status").textContent = "Synced @ " + new Date().toLocaleTimeString();
+    }
+
+    async function simulateProbe() {
+      const role = document.getElementById("role").value;
+      const res = await fetch("/api/v1/simulate/flow", {
+        method: "POST",
+        headers: { "X-Role": role, "Content-Type": "application/json" },
+        body: JSON.stringify({ src_ns: "seg-iot", dst_ns: "seg-ot-scada", port: 502, device_id: "iot-sensor-001" })
+      });
+      if (!res.ok) {
+        document.getElementById("status").textContent = `Blocked by RBAC: role '${role}' got HTTP ${res.status}`;
+        return;
+      }
+      refresh();
+    }
+
+    refresh();
+  </script>
+</body>
+</html>
